@@ -357,4 +357,34 @@
             vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z + nz * halfWidth).toFixed(3)}`);
             vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z - nz * halfWidth).toFixed(3)}`);
 
-            const vCoord = (distanceTraveled / 10).to
+            const vCoord = (distanceTraveled / 10).toFixed(3);
+            uvs.push(`vt 0.000 ${vCoord}`);
+            uvs.push(`vt 1.000 ${vCoord}`);
+        }
+
+        const limit = points.length - 1;
+        for (let i = 0; i < limit; i++) {
+            const v1 = i * 2 + 1;
+            const v2 = i * 2 + 2;
+            const v3 = (i + 1) * 2 + 1;
+            const v4 = (i + 1) * 2 + 2;
+
+            faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
+            faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
+        }
+
+        objContent += vertices.join("\n") + "\n";
+        objContent += uvs.join("\n") + "\n";
+        objContent += faces.join("\n") + "\n";
+
+        const blob = new Blob([objContent], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `pista_${trackType}.obj`;
+        link.click();
+
+        btn.disabled = false;
+    }
+</script>
+</body>
+</html>
