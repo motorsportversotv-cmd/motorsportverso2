@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Race of Champions 2025 — Resultados & Supercar Lites</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background-color: #121212; color: #e0e0e0; margin: 0; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; background-color: #1a1a1a; border: 1px solid #2d2d2d; padding: 20px; border-radius: 6px; }
+    .main-header { background-color: #e10600; color: white; padding: 15px; font-weight: bold; font-size: 22px; border-radius: 4px; text-align: center; margin-bottom: 25px; letter-spacing: 1px; }
+
+    .section-title { font-size: 18px; color: #fff; background-color: #262626; padding: 8px 12px; border-left: 4px solid #00a8ff; margin-top: 20px; margin-bottom: 15px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; margin-bottom: 25px; }
+    th { background-color: #222; color: #999; padding: 10px; font-weight: 600; border-bottom: 2px solid #333; text-transform: uppercase; font-size: 11px; }
+    td { padding: 10px; border-bottom: 1px solid #262626; vertical-align: middle; }
+    tr:hover { background-color: #222; }
+
+    .sub-header { text-align: center; color: #b0b0b0; font-size: 13px; margin-top: -15px; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid #2d2d2d; padding-bottom: 12px; }
+    .tab-btn { background-color: #222; color: #ccc; border: 1px solid #333; padding: 8px 14px; border-radius: 4px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    .tab-btn:hover { background-color: #2a2a2a; color: #fff; }
+    .tab-btn.active { background-color: #e10600; color: #fff; border-color: #e10600; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; background-color: #202020; border: 1px solid #2d2d2d; padding: 10px 12px; border-radius: 4px; }
+    .toolbar-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .action-btn { background-color: #282828; color: #e0e0e0; border: 1px solid #3a3a3a; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .action-btn:hover { background-color: #323232; color: #fff; }
+    .action-btn.primary { background-color: #e10600; border-color: #e10600; color: #fff; }
+    .filter-select { background-color: #161616; color: #e0e0e0; border: 1px solid #383838; padding: 6px 10px; border-radius: 4px; font-size: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .panel { background-color: #202020; border: 1px solid #2d2d2d; border-radius: 4px; padding: 14px; }
+    .panel-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: #00a8ff; margin-bottom: 10px; border-bottom: 1px solid #2d2d2d; padding-bottom: 6px; }
+
+    .match-box { background-color: #161616; border: 1px solid #2a2a2a; border-radius: 4px; padding: 10px; margin-bottom: 10px; }
+    .match-box:last-child { margin-bottom: 0; }
+    .match-box.hidden-match { display: none; }
+    .row-line { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 13px; }
+    .winner { font-weight: 700; color: #ffffff; }
+    .loser { color: #8e8e8e; }
+    .score { background-color: #282828; padding: 2px 7px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+    .winner .score { background-color: #e10600; color: #fff; }
+    .cars-text { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #2e2e2e; font-size: 12px; color: #00a8ff; }
+    .cars-text span { color: #999; font-weight: 600; }
+
+    .roc-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: center; margin-bottom: 20px; }
+    @media (max-width: 1024px) { .roc-board { grid-template-columns: repeat(2, 1fr); align-items: start; } }
+    @media (max-width: 640px) { .roc-board { grid-template-columns: 1fr; } }
+
+    .roc-col { display: flex; flex-direction: column; gap: 10px; }
+    .roc-col.quarters { gap: 22px; }
+    .roc-col.semis { gap: 70px; }
+
+    .roc-box { border: 2px solid #e10600; background-color: #202020; border-radius: 4px; overflow: hidden; }
+    .roc-box-header { background-color: #262626; color: #fff; text-align: center; font-weight: 700; font-size: 12px; padding: 5px; border-bottom: 2px solid #e10600; text-transform: uppercase; }
+    .roc-slot { background-color: #ffffff; color: #121212; font-weight: 700; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid #e10600; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; cursor: pointer; user-select: none; }
+    .roc-slot:last-of-type { border-bottom: none; }
+    .roc-slot.empty { background-color: #e5e5e5; color: #555; font-style: italic; font-weight: 600; }
+    .roc-slot.seeded { background-color: #fff3f2; border-left: 4px solid #e10600; }
+    .roc-slot.selected-adv { background-color: #dff6ff; border-left: 4px solid #00a8ff; }
+
+    .badge { display: inline-block; background-color: #2a2a2a; color: #e0e0e0; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+    .gold { color: #ffd166; font-weight: 700; }
+    footer { text-align: center; color: #777; font-size: 12px; margin-top: 20px; padding-top: 15px; border-top: 1px solid #2d2d2d; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="main-header">RACE OF CHAMPIONS 2025 — SYDNEY</div>
+    <div class="sub-header">Accor Stadium • Sydney, Austrália • 8 de Março de 2025 • Referência: Supercar Lites</div>
+
+    <!-- Destaques -->
+    <div class="section-title">Campeões da Edição 2025</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Modalidade</th>
+          <th>Campeão</th>
+          <th>Vice-Campeão</th>
+          <th>Placar / Detalhes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge">Champion of Champions</span></td>
+          <td class="gold">🇫🇷 Sébastien Loeb</td>
+          <td>🇦🇺 Chaz Mostert</td>
+          <td>2–0 na Grande Final (5º título individual histórico)</td>
+        </tr>
+        <tr>
+          <td><span class="badge">ROC Nations Cup</span></td>
+          <td class="gold">🇫🇷 Team France (Loeb / Martins)</td>
+          <td>🇦🇺 Team Australia Supercars</td>
+          <td>2–0 na Final da Copa das Nações</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Navegação por Abas -->
+    <div class="tabs" role="tablist" aria-label="Seções do Race of Champions 2025">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="individual" data-tab="individual">Chaveamento Individual</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="groups-board" data-tab="groups-board">Quadro Oficial (Grupos A–F)</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="nations" data-tab="nations">Copa das Nações</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="cars" data-tab="cars">Carros Utilizados (Escrita)</button>
+    </div>
+
+    <!-- Aba 1: Individual -->
+    <div id="individual" class="tab-content active" role="tabpanel">
+      <div class="section-title">Chaveamento Individual — Carros por Bateria (Ref.: Supercar Lites)</div>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="indCarFilter" class="badge">Filtrar por carro:</label>
+          <select id="indCarFilter" class="filter-select">
+            <option value="ALL">Todos os carros</option>
+            <option value="Supercar Lites">Supercar Lites</option>
+            <option value="Polaris RZR Pro R">Polaris RZR Pro R</option>
+            <option value="KTM X-Bow Comp R">KTM X-Bow Comp R</option>
+            <option value="Supercar Gen3">Supercar Gen3</option>
+            <option value="Subaru BRZ tS">Subaru BRZ tS</option>
+            <option value="Toyota GR86 Cup">Toyota GR86 Cup</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="action-btn primary" id="toggleIndResults">Alternar Placares (Oficial / Zerado)</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-title">Quartas de Final</div>
+          <div class="match-box" data-cars="Polaris RZR Pro R Supercar Lites" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🇫🇷 Sébastien Loeb</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇦🇺 Molly Taylor</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: Polaris RZR Pro R • Bateria 2: Supercar Lites</div>
+          </div>
+          <div class="match-box" data-cars="KTM X-Bow Comp R Subaru BRZ tS" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🇳🇴 Oliver Solberg</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇫🇮 Valtteri Bottas</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: KTM X-Bow Comp R • Bateria 2: Subaru BRZ tS</div>
+          </div>
+          <div class="match-box" data-cars="Supercar Gen3 Polaris RZR Pro R" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🇦🇺 Chaz Mostert</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇳🇴 Petter Solberg</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: Supercar Gen3 • Bateria 2: Polaris RZR Pro R</div>
+          </div>
+          <div class="match-box" data-cars="Toyota GR86 Cup KTM X-Bow Comp R" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🇦🇺 Will Brown</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇩🇪 Sebastian Vettel</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: Toyota GR86 Cup • Bateria 2: KTM X-Bow Comp R</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Semifinais</div>
+          <div class="match-box" data-cars="Supercar Lites KTM X-Bow Comp R" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🇫🇷 Sébastien Loeb</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇳🇴 Oliver Solberg</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: Supercar Lites • Bateria 2: KTM X-Bow Comp R</div>
+          </div>
+          <div class="match-box" data-cars="Supercar Gen3 Subaru BRZ tS" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🇦🇺 Chaz Mostert</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇦🇺 Will Brown</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: Supercar Gen3 • Bateria 2: Subaru BRZ tS</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Grande Final</div>
+          <div class="match-box" data-cars="Polaris RZR Pro R Supercar Lites" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🏆 🇫🇷 Sébastien Loeb</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🥈 🇦🇺 Chaz Mostert</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: Polaris RZR Pro R • Bateria 2: Supercar Lites</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aba 2: Quadro Oficial ROC Sydney (Grupos A-F) -->
+    <div id="groups-board" class="tab-content" role="tabpanel">
+      <div class="section-title">Quadro Oficial ROC Sydney — Grupos A–F e Eliminatórias</div>
+      <div class="toolbar">
+        <span class="badge">Dica: clique em um piloto/classificado para avançar na chave</span>
+        <button type="button" class="action-btn" id="resetBoard">Restaurar Chave Oficial</button>
+      </div>
+
+      <div class="roc-board">
+        <div class="roc-col">
+          <div class="roc-box">
+            <div class="roc-box-header">Group A</div>
+            <div class="roc-slot" data-advance="qf-a-2"><span>J. Kristoffersson</span><span>🇸🇪</span></div>
+            <div class="roc-slot" data-advance="qf-a-2"><span>M. Taylor</span><span>🇦🇺</span></div>
+            <div class="roc-slot" data-advance="qf-a-2"><span>eROC Winner</span><span>🏁</span></div>
+            <div class="cars-text"><span>Carros:</span> Polaris RZR Pro R / Supercar Lites</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">Group B</div>
+            <div class="roc-slot" data-advance="qf-b-1"><span>T. Pastrana</span><span>🇺🇸</span></div>
+            <div class="roc-slot" data-advance="qf-b-1"><span>H. Kovalainen</span><span>🇫🇮</span></div>
+            <div class="roc-slot" data-advance="qf-b-1"><span>O. Solberg</span><span>🇸🇪</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Lites / Subaru BRZ tS</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">Group C</div>
+            <div class="roc-slot" data-advance="qf-b-2"><span>P. Solberg</span><span>🇳🇴</span></div>
+            <div class="roc-slot" data-advance="qf-b-2"><span>T. Price</span><span>🇦🇺</span></div>
+            <div class="roc-slot" data-advance="qf-b-2"><span>H. Paddon</span><span>🇳🇿</span></div>
+            <div class="cars-text"><span>Carros:</span> Polaris RZR Pro R / Toyota GR86 Cup</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">Group D</div>
+            <div class="roc-slot" data-advance="qf-c-1"><span>S. Vettel</span><span>🇩🇪</span></div>
+            <div class="roc-slot" data-advance="qf-c-1"><span>J. Whincup</span><span>🇦🇺</span></div>
+            <div class="roc-slot" data-advance="qf-c-1"><span>L. Sharp</span><span>🇳🇿</span></div>
+            <div class="cars-text"><span>Carros:</span> KTM X-Bow Comp R / Supercar Gen3</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">Group E</div>
+            <div class="roc-slot" data-advance="qf-c-2"><span>V. Bottas</span><span>🇫🇮</span></div>
+            <div class="roc-slot" data-advance="qf-c-2"><span>K. Busch</span><span>🇺🇸</span></div>
+            <div class="roc-slot" data-advance="qf-c-2"><span>C. Mostert</span><span>🇦🇺</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Gen3 / KTM X-Bow Comp R</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">Group F</div>
+            <div class="roc-slot" data-advance="qf-d-1"><span>W. Brown</span><span>🇦🇺</span></div>
+            <div class="roc-slot" data-advance="qf-d-1"><span>D. Coulthard</span><span>🇬🇧</span></div>
+            <div class="roc-slot" data-advance="qf-d-1"><span>V. Martins</span><span>🇫🇷</span></div>
+            <div class="cars-text"><span>Carros:</span> Toyota GR86 Cup / KTM X-Bow Comp R</div>
+          </div>
+        </div>
+
+        <div class="roc-col quarters">
+          <div class="roc-box">
+            <div class="roc-box-header">1/4 Final A</div>
+            <div class="roc-slot seeded" data-advance="sf-a-1"><span>S. Loeb</span><span>🇫🇷</span></div>
+            <div class="roc-slot empty" id="qf-a-2" data-advance="sf-a-1"><span>Vencedor Grupo A</span></div>
+            <div class="cars-text"><span>Carros:</span> Polaris RZR Pro R / Supercar Lites</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">1/4 Final B</div>
+            <div class="roc-slot empty" id="qf-b-1" data-advance="sf-a-2"><span>Vencedor Grupo B</span></div>
+            <div class="roc-slot empty" id="qf-b-2" data-advance="sf-a-2"><span>Vencedor Grupo C</span></div>
+            <div class="cars-text"><span>Carros:</span> KTM X-Bow Comp R / Subaru BRZ tS</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">1/4 Final C</div>
+            <div class="roc-slot empty" id="qf-c-1" data-advance="sf-b-1"><span>Vencedor Grupo D</span></div>
+            <div class="roc-slot empty" id="qf-c-2" data-advance="sf-b-1"><span>Vencedor Grupo E</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Gen3 / Toyota GR86 Cup</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">1/4 Final D</div>
+            <div class="roc-slot empty" id="qf-d-1" data-advance="sf-b-2"><span>Vencedor Grupo F</span></div>
+            <div class="roc-slot seeded" data-advance="sf-b-2"><span>M. Schumacher</span><span>🇩🇪</span></div>
+            <div class="cars-text"><span>Carros:</span> KTM X-Bow Comp R / Supercar Lites</div>
+          </div>
+        </div>
+
+        <div class="roc-col semis">
+          <div class="roc-box">
+            <div class="roc-box-header">1/2 Final A</div>
+            <div class="roc-slot empty" id="sf-a-1" data-advance="final-1"><span>Vencedor 1/4 Final A</span></div>
+            <div class="roc-slot empty" id="sf-a-2" data-advance="final-1"><span>Vencedor 1/4 Final B</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Lites / KTM X-Bow Comp R</div>
+          </div>
+          <div class="roc-box">
+            <div class="roc-box-header">1/2 Final B</div>
+            <div class="roc-slot empty" id="sf-b-1" data-advance="final-2"><span>Vencedor 1/4 Final C</span></div>
+            <div class="roc-slot empty" id="sf-b-2" data-advance="final-2"><span>Vencedor 1/4 Final D</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Gen3 / Subaru BRZ tS</div>
+          </div>
+        </div>
+
+        <div class="roc-col">
+          <div class="roc-box">
+            <div class="roc-box-header">Final</div>
+            <div class="roc-slot empty" id="final-1"><span>Vencedor 1/2 Final A</span></div>
+            <div class="roc-slot empty" id="final-2"><span>Vencedor 1/2 Final B</span></div>
+            <div class="cars-text"><span>Carros:</span> Polaris RZR Pro R / Supercar Lites / KTM X-Bow Comp R</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aba 3: Nations Cup -->
+    <div id="nations" class="tab-content" role="tabpanel">
+      <div class="section-title">ROC Nations Cup — Confrontos e Carros</div>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="natCarFilter" class="badge">Filtrar por carro:</label>
+          <select id="natCarFilter" class="filter-select">
+            <option value="ALL">Todos os carros</option>
+            <option value="Supercar Lites">Supercar Lites</option>
+            <option value="KTM X-Bow Comp R">KTM X-Bow Comp R</option>
+            <option value="Polaris RZR Pro R">Polaris RZR Pro R</option>
+            <option value="Supercar Gen3">Supercar Gen3</option>
+            <option value="Toyota GR86 Cup">Toyota GR86 Cup</option>
+            <option value="Subaru BRZ tS">Subaru BRZ tS</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="action-btn primary" id="toggleNatResults">Alternar Placares (Oficial / Zerado)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">Semifinais</div>
+          <div class="match-box" data-cars="Supercar Lites KTM X-Bow Comp R Polaris RZR Pro R" data-s1="2" data-s2="1">
+            <div class="row-line winner"><span>🇫🇷 Team France (Loeb / Martins)</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇳🇴 Team Norway (P. Solberg / O. Solberg)</span><span class="score">1</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Lites • KTM X-Bow Comp R • Polaris RZR Pro R</div>
+          </div>
+          <div class="match-box" data-cars="Supercar Gen3 Toyota GR86 Cup Subaru BRZ tS" data-s1="2" data-s2="1">
+            <div class="row-line winner"><span>🇦🇺 Team Australia Supercars</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🇩🇪 Team Germany (Vettel / Schumacher)</span><span class="score">1</span></div>
+            <div class="cars-text"><span>Carros:</span> Supercar Gen3 • Toyota GR86 Cup • Subaru BRZ tS</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Final — Copa das Nações</div>
+          <div class="match-box" data-cars="KTM X-Bow Comp R Supercar Lites" data-s1="2" data-s2="0">
+            <div class="row-line winner"><span>🏆 🇫🇷 Team France</span><span class="score">2</span></div>
+            <div class="row-line loser"><span>🥈 🇦🇺 Team Australia Supercars</span><span class="score">0</span></div>
+            <div class="cars-text"><span>Carros:</span> Bateria 1: KTM X-Bow Comp R • Bateria 2: Supercar Lites</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aba 4: Carros -->
+    <div id="cars" class="tab-content" role="tabpanel">
+      <div class="section-title">Frota Oficial de Carros — Especificações por Escrita</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Categoria</th>
+            <th>Motorização / Potência</th>
+            <th>Tração / Chassi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Supercar Lites (Referência)</strong></td>
+            <td><span class="badge">Rallycross / Protótipo</span></td>
+            <td>2.4L Duratec 4 cil. aspirado • 310 hp / 300 Nm</td>
+            <td>Integral 4WD (2 LSD, Sadev 6 marchas) • 1.100 kg</td>
+          </tr>
+          <tr>
+            <td><strong>KTM X-Bow Comp R</strong></td>
+            <td><span class="badge">Pista / Track Day</span></td>
+            <td>2.0L Audi TFSI • 300 cv</td>
+            <td>Traseira (RWD)</td>
+          </tr>
+          <tr>
+            <td><strong>Polaris RZR Pro R</strong></td>
+            <td><span class="badge">Off-Road / Buggy</span></td>
+            <td>2.0L 4 cilindros • 225 cv</td>
+            <td>Integral (4WD)</td>
+          </tr>
+          <tr>
+            <td><strong>Supercar Gen3 (Ford / Chevrolet)</strong></td>
+            <td><span class="badge">Turismo V8</span></td>
+            <td>5.4L / 5.7L V8 • ~600 cv</td>
+            <td>Traseira (RWD)</td>
+          </tr>
+          <tr>
+            <td><strong>Subaru BRZ tS</strong></td>
+            <td><span class="badge">Esportivo Cup</span></td>
+            <td>2.4L Boxer • 234 cv</td>
+            <td>Traseira (RWD)</td>
+          </tr>
+          <tr>
+            <td><strong>Toyota GR86 Cup</strong></td>
+            <td><span class="badge">Esportivo Cup</span></td>
+            <td>2.4L Boxer • 234 cv</td>
+            <td>Traseira (RWD)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>Race of Champions 2025 • Referência Supercar Lites aplicada em HTML5 & CSS3</footer>
+  </div>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const contents = document.querySelectorAll('.tab-content');
+
+      function activateTab(tabId) {
+        contents.forEach(content => {
+          content.classList.toggle('active', content.id === tabId);
+        });
+        buttons.forEach(btn => {
+          const isSelected = btn.getAttribute('data-tab') === tabId;
+          btn.classList.toggle('active', isSelected);
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        });
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tabId = btn.getAttribute('data-tab');
+          if (tabId) activateTab(tabId);
+        });
+      });
+
+      function setupBracketControls(containerId, filterSelectId, toggleBtnId) {
+        const container = document.getElementById(containerId);
+        const filterSelect = document.getElementById(filterSelectId);
+        const toggleBtn = document.getElementById(toggleBtnId);
+        let showingOfficial = true;
+
+        if (!container) return;
+
+        function applyFilters() {
+          const selectedCar = filterSelect ? filterSelect.value : 'ALL';
+          container.querySelectorAll('.match-box').forEach(box => {
+            const cars = box.getAttribute('data-cars') || '';
+            const matchesCar = selectedCar === 'ALL' || cars.includes(selectedCar);
+            box.classList.toggle('hidden-match', !matchesCar);
+          });
+        }
+
+        function updateScores() {
+          container.querySelectorAll('.match-box').forEach(box => {
+            const scores = box.querySelectorAll('.score');
+            const s1 = box.getAttribute('data-s1') || '0';
+            const s2 = box.getAttribute('data-s2') || '0';
+            if (scores[0]) scores[0].textContent = showingOfficial ? s1 : '–';
+            if (scores[1]) scores[1].textContent = showingOfficial ? s2 : '–';
+          });
+        }
+
+        if (filterSelect) filterSelect.addEventListener('change', applyFilters);
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            showingOfficial = !showingOfficial;
+            updateScores();
+          });
+        }
+      }
+
+      setupBracketControls('individual', 'indCarFilter', 'toggleIndResults');
+      setupBracketControls('nations', 'natCarFilter', 'toggleNatResults');
+
+      const initialBoardHTML = document.querySelector('.roc-board') ? document.querySelector('.roc-board').innerHTML : '';
+
+      function bindBoardClicks() {
+        const board = document.querySelector('.roc-board');
+        if (!board) return;
+
+        board.querySelectorAll('.roc-slot[data-advance]').forEach(slot => {
+          slot.addEventListener('click', () => {
+            const targetId = slot.getAttribute('data-advance');
+            const targetSlot = document.getElementById(targetId);
+            if (!targetSlot) return;
+
+            const nameSpan = slot.querySelector('span:first-child');
+            const flagSpan = slot.querySelector('span:last-child');
+            if (!nameSpan || (targetSlot.classList.contains('empty') && nameSpan.textContent.startsWith('Vencedor'))) return;
+
+            targetSlot.innerHTML = `<span>${nameSpan.textContent}</span><span>${flagSpan && flagSpan !== nameSpan ? flagSpan.textContent : ''}</span>`;
+            targetSlot.classList.remove('empty');
+            targetSlot.classList.add('selected-adv');
+
+            const parentBox = slot.closest('.roc-box');
+            if (parentBox) {
+              parentBox.querySelectorAll('.roc-slot').forEach(s => s.classList.remove('selected-adv'));
+            }
+            slot.classList.add('selected-adv');
+          });
+        });
+      }
+
+      const resetBoardBtn = document.getElementById('resetBoard');
+      if (resetBoardBtn) {
+        resetBoardBtn.addEventListener('click', () => {
+          const board = document.querySelector('.roc-board');
+          if (board && initialBoardHTML) {
+            board.innerHTML = initialBoardHTML;
+            bindBoardClicks();
+          }
+        });
+      }
+
+      bindBoardClicks();
+    })();
+  </script>
+</body>
+</html>
