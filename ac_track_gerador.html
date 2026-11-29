@@ -488,3 +488,180 @@
             `IS_VALID_TRACK=1\n` +
             `SIN_HEIGHT=0.01\n` +
             `SIN_LENGTH=0.3\n` +
+            `IS_PITLANE=0\n` +
+            `VIBRATION_GAIN=0.35\n` +
+            `VIBRATION_LENGTH=0.4\n`
+        );
+    }
+
+    function renderTrackCanvases(points, slug, trackType, lengthMeters, isClosed) {
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        points.forEach(p => {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.z < minZ) minZ = p.z;
+            if (p.z > maxZ) maxZ = p.z;
+        });
+        const spanX = (maxX - minX) || 1;
+        const spanZ = (maxZ - minZ) || 1;
+
+        function drawPath(ctx, w, h, pad, strokeColor, lineWidth) {
+            const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
+            const offsetX = (w - spanX * scale) / 2;
+            const offsetY = (h - spanZ * scale) / 2;
+
+            ctx.beginPath();
+            points.forEach((p, idx) => {
+                const px = offsetX + (p.x - minX) * scale;
+                const py = offsetY + (p.z - minZ) * scale;
+                if (idx === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.stroke();
+
+            const startX = offsetX + (points[0].x - minX) * scale;
+            const startY = offsetY + (points[0].z - minZ) * scale;
+            ctx.fillStyle = "#00c853";
+            ctx.beginPath();
+            ctx.arc(startX, startY, lineWidth * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (!isClosed && points.length > 1) {
+                const last = points[points.length - 1];
+                const endX = offsetX + (last.x - minX) * scale;
+                const endY = offsetY + (last.z - minZ) * scale;
+                ctx.fillStyle = "#2979ff";
+                ctx.beginPath();
+                ctx.arc(endX, endY, lineWidth * 1.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const outlineCanvas = document.createElement("canvas");
+        outlineCanvas.width = 512;
+        outlineCanvas.height = 512;
+        drawPath(outlineCanvas.getContext("2d"), 512, 512, 48, "#ffffff", 6);
+
+        const previewCanvas = document.createElement("canvas");
+        previewCanvas.width = 1022;
+        previewCanvas.height = 575;
+        const pCtx = previewCanvas.getContext("2d");
+        pCtx.fillStyle = "#141416";
+        pCtx.fillRect(0, 0, 1022, 575);
+
+        drawPath(pCtx, 1022, 500, 70, "#e10600", 8);
+
+        pCtx.fillStyle = "#ffffff";
+        pCtx.font = "bold 30px sans-serif";
+        pCtx.fillText(slug.replace(/_/g, " ").toUpperCase(), 36, 515);
+
+        pCtx.fillStyle = "#aaaaaa";
+        pCtx.font = "18px sans-serif";
+        pCtx.fillText(`Modo: ${trackType.toUpperCase()}  |  Extensão: ${(lengthMeters / 1000).toFixed(2)} km`, 36, 545);
+
+        return {
+            outlineDataUrl: outlineCanvas.toDataURL("image/png").split(",")[1],
+            previewDataUrl: previewCanvas.toDataURL("image/png").split(",")[1]
+        };
+    }
+
+    async function exportFullTrackZip() {
+        if (waypoints.length < 3) {
+            alert("Marque pelo menos 3 pontos no mapa!");
+            return;
+        }
+
+        const btn = document.getElementById('exportBtn');
+        const statusEl = document.getElementById('exportStatus');
+        const slug = sanitizeSlug(document.getElementById('trackName').value);
+        const trackType = document.getElementById('trackType').value;
+        const isClosed = trackType === 'circuit';
+        const useElevation = document.getElementById('useElevation').checked;
+        const centerMesh = document.getElementById('centerMesh').checked;
+
+        btn.disabled = true;
+        const coords = getSmoothedCoords();
+        let elevations = new Array(coords.length).fill(0);
+
+        if (useElevation) {
+            statusEl.innerText = "Consultando elevação real do terreno...";
+            try {
+                elevations = await fetchElevations(coords);
+            } catch (e) {
+                statusEl.innerText = "Aviso: Falha na API de relevo. Usando Y=0.";
+            }
+        }
+
+        statusEl.innerText = "Montando malha .DAE e estrutura de pastas...";
+
+        const trackWidth = parseFloat(document.getElementById('trackWidth').value);
+        const halfWidth = trackWidth / 2;
+        const origin = coords[0];
+
+        let points = coords.map((c, idx) => {
+            const p = latLonToMeters(c[0], c[1], origin[0], origin[1]);
+            return { x: p.x, y: elevations[idx], z: p.z };
+        });
+
+        if (centerMesh && points.length > 0) {
+            const sum = points.reduce((acc, p) => ({ x: acc.x + p.x, z: acc.z + p.z }), { x: 0, z: 0 });
+            const centerX = sum.x / points.length;
+            const centerZ = sum.z / points.length;
+            points = points.map(p => ({ x: p.x - centerX, y: p.y, z: p.z - centerZ }));
+        }
+
+        let normalsCache = [];
+        let distanceTraveled = 0;
+
+        for (let i = 0; i < points.length; i++) {
+            const curr = points[i];
+            const next = points[(i + 1) % points.length];
+            if (i > 0) {
+                const prev = points[i - 1];
+                distanceTraveled += Math.hypot(curr.x - prev.x, curr.z - prev.z);
+            }
+
+            let dx = next.x - curr.x;
+            let dz = next.z - curr.z;
+            if (i === points.length - 1 && !isClosed) {
+                const prev = points[i - 1];
+                dx = curr.x - prev.x;
+                dz = curr.z - prev.z;
+            }
+
+            const len = Math.hypot(dx, dz) || 1;
+            normalsCache.push({ nx: -dz / len, nz: dx / len });
+        }
+
+        const daeContent = buildColladaDae(points, normalsCache, halfWidth, isClosed);
+        const images = renderTrackCanvases(points, slug, trackType, distanceTraveled, isClosed);
+
+        const zip = new JSZip();
+        const root = zip.folder(slug);
+        const uiFolder = root.folder("ui");
+        const dataFolder = root.folder("data");
+        const sourceFolder = root.folder("source_3d");
+
+        sourceFolder.file(`${slug}.dae`, daeContent);
+        uiFolder.file("ui_track.json", buildUiTrackJson(slug, trackType, distanceTraveled, trackWidth, isClosed));
+        uiFolder.file("preview.png", images.previewDataUrl, { base64: true });
+        uiFolder.file("outline.png", images.outlineDataUrl, { base64: true });
+        dataFolder.file("surfaces.ini", buildSurfacesIni(trackType));
+
+        const blob = await zip.generateAsync({ type: "blob" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${slug}_assetto_corsa.zip`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+
+        statusEl.innerText = `Pacote ${slug}_assetto_corsa.zip gerado!`;
+        btn.disabled = false;
+    }
+</script>
+</body>
+</html>
