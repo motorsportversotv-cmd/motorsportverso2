@@ -8,7 +8,7 @@
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
         #map { flex: 1; height: 100%; cursor: crosshair; }
         #panel { width: 340px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
-        button { padding: 12px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
+        button { padding: 11px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         button:hover { background: #b80500; }
         button:disabled { background: #666; cursor: not-allowed; }
         button.secondary { background: #444; }
@@ -33,7 +33,7 @@
     <p class="info">
         1. Pesquise o local (autódromo, serra ou estrada).<br>
         2. Escolha o tipo de pista e clique no mapa.<br>
-        3. Exporte o <b>.OBJ</b> com elevação real.
+        3. Centralize os pontos e exporte o <b>.OBJ</b>.
     </p>
 
     <div>
@@ -69,9 +69,13 @@
         <label style="cursor: pointer;">
             <input type="checkbox" id="useElevation" checked style="width:auto; display:inline;"> Incluir Elevação Real (Relevo SRTM)
         </label>
+        <label style="cursor: pointer;">
+            <input type="checkbox" id="centerMesh" checked style="width:auto; display:inline;"> Centralizar Malha 3D no Centro (X=0, Z=0)
+        </label>
     </div>
 
     <button type="button" id="exportBtn" onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
+    <button type="button" class="secondary" onclick="centerAllPoints()">Centralizar Todos os Pontos</button>
     <button type="button" class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
     <button type="button" class="secondary" onclick="clearTrack()">Limpar Tudo</button>
     
@@ -96,6 +100,25 @@
     let markers = [];
     let polyline = L.polyline([], { color: '#e10600', weight: 4 }).addTo(map);
     let searchMarker = null;
+
+    function centerAllPoints() {
+        const statusEl = document.getElementById('exportStatus');
+        if (waypoints.length === 0) {
+            statusEl.innerText = "Nenhum ponto marcado para centralizar.";
+            return;
+        }
+
+        if (waypoints.length === 1) {
+            map.setView([waypoints[0][1], waypoints[0][0]], 16);
+            statusEl.innerText = "Mapa centralizado no ponto único.";
+            return;
+        }
+
+        const latLngs = waypoints.map(pt => [pt[1], pt[0]]);
+        const bounds = L.latLngBounds(latLngs);
+        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 17 });
+        statusEl.innerText = `Todos os ${waypoints.length} pontos centralizados na tela.`;
+    }
 
     function onTrackTypeChange() {
         const type = document.getElementById('trackType').value;
@@ -166,10 +189,10 @@
             let radius = 5;
 
             if (index === 0) {
-                fillColor = '#00c853'; // Verde: Largada / Start
+                fillColor = '#00c853';
                 radius = 7;
             } else if (!isClosed && index === waypoints.length - 1) {
-                fillColor = '#2979ff'; // Azul: Chegada / Finish (Rally / Hillclimb)
+                fillColor = '#2979ff';
                 radius = 7;
             }
 
@@ -244,7 +267,6 @@
         return { x, z };
     }
 
-    // Busca elevação real em lotes para todos os pontos suavizados
     async function fetchElevations(coords) {
         const locations = coords.map(c => ({ latitude: c[1], longitude: c[0] }));
         const response = await fetch('https://api.open-elevation.com/api/v1/lookup', {
@@ -269,6 +291,7 @@
         const trackType = document.getElementById('trackType').value;
         const isClosed = trackType === 'circuit';
         const useElevation = document.getElementById('useElevation').checked;
+        const centerMesh = document.getElementById('centerMesh').checked;
 
         btn.disabled = true;
         const coords = getSmoothedCoords();
@@ -288,10 +311,17 @@
 
         const halfWidth = parseFloat(document.getElementById('trackWidth').value) / 2;
         const origin = coords[0];
-        const points = coords.map((c, idx) => {
+        let points = coords.map((c, idx) => {
             const p = latLonToMeters(c[0], c[1], origin[0], origin[1]);
             return { x: p.x, y: elevations[idx], z: p.z };
         });
+
+        if (centerMesh && points.length > 0) {
+            const sum = points.reduce((acc, p) => ({ x: acc.x + p.x, z: acc.z + p.z }), { x: 0, z: 0 });
+            const centerX = sum.x / points.length;
+            const centerZ = sum.z / points.length;
+            points = points.map(p => ({ x: p.x - centerX, y: p.y, z: p.z - centerZ }));
+        }
 
         let objContent = `# Gerado por AC Track Generator (${trackType.toUpperCase()})\n`;
         objContent += "o 1ROAD_ASPHALT\n";
@@ -327,34 +357,4 @@
             vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z + nz * halfWidth).toFixed(3)}`);
             vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z - nz * halfWidth).toFixed(3)}`);
 
-            const vCoord = (distanceTraveled / 10).toFixed(3);
-            uvs.push(`vt 0.000 ${vCoord}`);
-            uvs.push(`vt 1.000 ${vCoord}`);
-        }
-
-        const limit = points.length - 1;
-        for (let i = 0; i < limit; i++) {
-            const v1 = i * 2 + 1;
-            const v2 = i * 2 + 2;
-            const v3 = (i + 1) * 2 + 1;
-            const v4 = (i + 1) * 2 + 2;
-
-            faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
-            faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
-        }
-
-        objContent += vertices.join("\n") + "\n";
-        objContent += uvs.join("\n") + "\n";
-        objContent += faces.join("\n") + "\n";
-
-        const blob = new Blob([objContent], { type: 'text/plain' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `pista_${trackType}.obj`;
-        link.click();
-
-        btn.disabled = false;
-    }
-</script>
-</body>
-</html>
+            const vCoord = (distanceTraveled / 10).to
