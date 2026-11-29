@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <title>Gerador de Pista Assetto Corsa (OSM -> OBJ)</title>
-    <!-- CSS do Leaflet corrigido -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
         #map { flex: 1; height: 100%; cursor: crosshair; }
-        #panel { width: 320px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 15px; }
+        #panel { width: 320px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
         button { padding: 12px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         button:hover { background: #b80500; }
         button.secondary { background: #444; }
         button.secondary:hover { background: #555; }
+        button.search-btn { padding: 8px 12px; background: #2b6cb0; }
+        button.search-btn:hover { background: #2c5282; }
         input, label { display: block; width: 100%; margin-top: 5px; }
-        input[type="number"] { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+        input[type="number"], input[type="text"] { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+        .search-row { display: flex; gap: 8px; margin-top: 5px; }
+        .search-row input { margin-top: 0; flex: 1; }
         .info { font-size: 0.85em; color: #aaa; line-height: 1.4; }
+        #searchStatus { font-size: 0.8em; color: #90cdf4; margin-top: 4px; min-height: 1.2em; }
     </style>
 </head>
 <body>
@@ -24,13 +28,22 @@
 <div id="panel">
     <h2>AC Track Generator</h2>
     <p class="info">
-        1. Clique no mapa para marcar o traçado.<br>
-        2. Ajuste a largura da pista.<br>
-        3. Exporte o <b>.OBJ</b> e abra no ksEditor.
+        1. Pesquise ou navegue até o local.<br>
+        2. Clique no mapa para marcar o traçado.<br>
+        3. Ajuste a largura e exporte o <b>.OBJ</b>.
     </p>
+
+    <div>
+        <label for="searchInput">Pesquisar local / autódromo:</label>
+        <div class="search-row">
+            <input type="text" id="searchInput" placeholder="Ex: Interlagos, Monza, Curitiba..." onkeydown="if(event.key === 'Enter') searchLocation()">
+            <button type="button" class="search-btn" onclick="searchLocation()">Buscar</button>
+        </div>
+        <div id="searchStatus"></div>
+    </div>
     
     <div>
-        <label>Largura da Pista (metros):</label>
+        <label for="trackWidth">Largura da Pista (metros):</label>
         <input type="number" id="trackWidth" value="12" min="4" max="40">
     </div>
 
@@ -40,19 +53,17 @@
         </label>
     </div>
 
-    <button onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
-    <button class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
-    <button class="secondary" onclick="clearTrack()">Limpar Tudo</button>
+    <button type="button" onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
+    <button type="button" class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
+    <button type="button" class="secondary" onclick="clearTrack()">Limpar Tudo</button>
     
     <div id="stats" class="info">Pontos marcados: 0</div>
 </div>
 
-<!-- Scripts do Leaflet e Turf.js corrigidos -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
 
 <script>
-    // Inicializa o mapa (Centralizado em Curitiba / Autódromo Internacional)
     const map = L.map('map').setView([-25.445, -49.196], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
@@ -61,6 +72,51 @@
     let waypoints = [];
     let markers = [];
     let polyline = L.polyline([], { color: '#e10600', weight: 4 }).addTo(map);
+    let searchMarker = null;
+
+    async function searchLocation() {
+        const query = document.getElementById('searchInput').value.trim();
+        const statusEl = document.getElementById('searchStatus');
+
+        if (!query) {
+            statusEl.innerText = "Digite um local para pesquisar.";
+            return;
+        }
+
+        statusEl.innerText = "Buscando...";
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+            const response = await fetch(url, {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!response.ok) throw new Error("Falha na requisição");
+
+            const data = await response.json();
+            if (!data || data.length === 0) {
+                statusEl.innerText = "Local não encontrado.";
+                return;
+            }
+
+            const lat = parseFloat(data[0].lat);
+            const lon = parseFloat(data[0].lon);
+
+            map.setView([lat, lon], 15);
+
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+            }
+            searchMarker = L.marker([lat, lon])
+                .addTo(map)
+                .bindPopup(data[0].display_name)
+                .openPopup();
+
+            statusEl.innerText = "Local encontrado!";
+        } catch (err) {
+            statusEl.innerText = "Erro ao buscar local.";
+        }
+    }
 
     map.on('click', function(e) {
         const pt = [e.latlng.lng, e.latlng.lat];
@@ -97,7 +153,7 @@
         if (waypoints.length < 3) return waypoints;
         let pts = [...waypoints];
         if (document.getElementById('closedLoop').checked) {
-            pts.push(pts[0]); // Fecha o loop
+            pts.push(pts[0]);
         }
         const line = turf.lineString(pts);
         const curved = turf.bezierSpline(line, { resolution: 10000, sharpness: 0.5 });
@@ -136,8 +192,8 @@
         const points = coords.map(c => latLonToMeters(c[0], c[1], origin[0], origin[1]));
 
         let objContent = "# Gerado por AC OSM Track Generator\n";
-        objContent += "o 1ROAD_ASPHALT\n"; // Prefixo 1ROAD ativa a física de asfalto no AC
-        objContent += "vn 0.000 1.000 0.000\n"; // Normal apontando para cima (Eixo Y)
+        objContent += "o 1ROAD_ASPHALT\n";
+        objContent += "vn 0.000 1.000 0.000\n";
 
         let vertices = [];
         let uvs = [];
@@ -166,11 +222,9 @@
             const nx = -dz / len;
             const nz = dx / len;
 
-            // Vértices Esquerdo e Direito
             vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} 0.000 ${(curr.z + nz * halfWidth).toFixed(3)}`);
             vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} 0.000 ${(curr.z - nz * halfWidth).toFixed(3)}`);
 
-            // Coordenadas UV (repete a textura a cada 10 metros)
             const vCoord = (distanceTraveled / 10).toFixed(3);
             uvs.push(`vt 0.000 ${vCoord}`);
             uvs.push(`vt 1.000 ${vCoord}`);
@@ -183,7 +237,6 @@
             const v3 = (i + 1) * 2 + 1;
             const v4 = (i + 1) * 2 + 2;
 
-            // Ordem anti-horária (CCW) vista de cima para a normal apontar para +Y
             faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
             faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
         }
