@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
-    <title>Gerador Completo de Pista Assetto Corsa (ZIP + DAE)</title>
+    <title>Gerador de Pista Assetto Corsa (Rally A → B + KN5 Helper)</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
@@ -30,15 +30,13 @@
 <div id="map"></div>
 <div id="panel">
     <h2>AC Track Generator</h2>
-    <p class="info">
-        1. Pesquise o local e marque o traçado.<br>
-        2. Ajuste largura, relevo e curvas.<br>
-        3. Baixe o <b>.ZIP</b> com <b>.DAE</b> (com nós AC_*), <b>ui_track.json</b> e <b>surfaces.ini</b>.
+    <p class="info" id="modeInstructions">
+        No modo <b>Rally (A → B)</b>: clique 1x para <b>Largada (A)</b> e 1x para <b>Chegada (B)</b> em linha direta.
     </p>
 
     <div>
         <label for="trackName">Nome da Pista (pasta / ID):</label>
-        <input type="text" id="trackName" value="serra_test" placeholder="ex: ss_dom_pedro">
+        <input type="text" id="trackName" value="ss_rally_ab" placeholder="ex: ss_dom_pedro">
     </div>
 
     <div>
@@ -53,21 +51,21 @@
     <div>
         <label for="trackType">Tipo de Traçado:</label>
         <select id="trackType" onchange="onTrackTypeChange()">
+            <option value="rally" selected>Rally / Estágio Direto (Ponto A → B)</option>
             <option value="circuit">Circuito Fechado (Autódromo)</option>
-            <option value="rally">Rally / Estágio (Ponto A → B)</option>
             <option value="hillclimb">Subida de Montanha (Hillclimb A → B)</option>
         </select>
     </div>
     
     <div>
         <label for="trackWidth">Largura da Pista (metros):</label>
-        <input type="number" id="trackWidth" value="12" min="3" max="40">
+        <input type="number" id="trackWidth" value="6" min="3" max="40">
     </div>
 
-    <div>
+    <div id="sharpnessBox" style="display: none;">
         <label for="sharpness">Suavização das Curvas: <span id="sharpnessVal">0.5</span></label>
         <input type="range" id="sharpness" min="0.1" max="0.9" step="0.1" value="0.5" oninput="document.getElementById('sharpnessVal').innerText = this.value; updatePreview();">
-        <span class="info">Menor = curvas fechadas (hairpins) | Maior = curvas suaves</span>
+        <span class="info">Menor = curvas fechadas | Maior = curvas suaves</span>
     </div>
 
     <div>
@@ -80,14 +78,14 @@
     </div>
 
     <button type="button" id="exportBtn" onclick="exportFullTrackZip()">Baixar Pacote Completo (.ZIP)</button>
-    <button type="button" class="secondary" onclick="centerAllPoints()">Centralizar Todos os Pontos</button>
+    <button type="button" class="secondary" onclick="centerAllPoints()">Centralizar Pontos A e B</button>
     <button type="button" class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
     <button type="button" class="secondary" onclick="clearTrack()">Limpar Tudo</button>
     
     <div id="exportStatus" class="status-msg"></div>
 
     <div class="badge-row">
-        <span id="stats">Pontos: 0</span>
+        <span id="stats">Pontos: 0 / 2</span>
         <span id="distanceStats">Extensão: 0.00 km</span>
     </div>
 </div>
@@ -107,6 +105,10 @@
     let polyline = L.polyline([], { color: '#e10600', weight: 4 }).addTo(map);
     let searchMarker = null;
 
+    function isRallyTwoPointMode() {
+        return document.getElementById('trackType').value === 'rally';
+    }
+
     function sanitizeSlug(name) {
         return (name || "track_custom")
             .trim()
@@ -123,30 +125,37 @@
         }
         if (waypoints.length === 1) {
             map.setView([waypoints[0][1], waypoints[0][0]], 16);
-            statusEl.innerText = "Mapa centralizado no ponto único.";
+            statusEl.innerText = "Mapa centralizado no Ponto A (Largada).";
             return;
         }
         const latLngs = waypoints.map(pt => [pt[1], pt[0]]);
         map.fitBounds(L.latLngBounds(latLngs), { padding: [50, 50], maxZoom: 17 });
-        statusEl.innerText = `Todos os ${waypoints.length} pontos centralizados na tela.`;
+        statusEl.innerText = "Pontos A e B centralizados na tela.";
     }
 
     function onTrackTypeChange() {
         const type = document.getElementById('trackType').value;
         const widthInput = document.getElementById('trackWidth');
-        const sharpnessInput = document.getElementById('sharpness');
+        const sharpnessBox = document.getElementById('sharpnessBox');
+        const instrEl = document.getElementById('modeInstructions');
 
-        if (type === 'circuit') {
-            widthInput.value = 12;
-            sharpnessInput.value = 0.5;
-        } else if (type === 'rally') {
+        if (type === 'rally') {
             widthInput.value = 6;
-            sharpnessInput.value = 0.3;
-        } else if (type === 'hillclimb') {
+            sharpnessBox.style.display = "none";
+            if (waypoints.length > 2) {
+                waypoints = [waypoints[0], waypoints[waypoints.length - 1]];
+            }
+            instrEl.innerHTML = 'Modo <b>Rally (A → B)</b>: clique 1x para <b>Largada (A)</b> e 1x para <b>Chegada (B)</b> em linha direta.';
+        } else if (type === 'circuit') {
+            widthInput.value = 12;
+            sharpnessBox.style.display = "block";
+            instrEl.innerHTML = 'Modo <b>Circuito Fechado</b>: marque 3 ou mais pontos para fechar o circuito.';
+        } else {
             widthInput.value = 8;
-            sharpnessInput.value = 0.3;
+            sharpnessBox.style.display = "block";
+            instrEl.innerHTML = 'Modo <b>Subida de Montanha (A → B)</b>: marque os pontos da base ao topo.';
         }
-        document.getElementById('sharpnessVal').innerText = sharpnessInput.value;
+
         refreshMarkers();
         updatePreview();
     }
@@ -186,31 +195,41 @@
 
         waypoints.forEach((pt, index) => {
             let fillColor = '#e10600';
-            let radius = 5;
+            let radius = 6;
+            let label = `P${index + 1}`;
+
             if (index === 0) {
                 fillColor = '#00c853';
-                radius = 7;
+                radius = 8;
+                label = "A (Largada)";
             } else if (!isClosed && index === waypoints.length - 1) {
                 fillColor = '#2979ff';
-                radius = 7;
+                radius = 8;
+                label = "B (Chegada)";
             }
+
             const marker = L.circleMarker([pt[1], pt[0]], {
                 radius: radius,
                 color: '#fff',
+                weight: 2,
                 fillColor: fillColor,
                 fillOpacity: 1
-            }).addTo(map);
+            }).addTo(map).bindTooltip(label, { permanent: true, direction: 'top' });
             markers.push(marker);
         });
     }
 
     map.on('click', function(e) {
         const pt = [e.latlng.lng, e.latlng.lat];
-        if (waypoints.length > 0) {
-            const last = waypoints[waypoints.length - 1];
-            if (Math.abs(last[0] - pt[0]) < 1e-7 && Math.abs(last[1] - pt[1]) < 1e-7) return;
+        if (isRallyTwoPointMode()) {
+            if (waypoints.length === 0) {
+                waypoints = [pt];
+            } else {
+                waypoints = [waypoints[0], pt];
+            }
+        } else {
+            waypoints.push(pt);
         }
-        waypoints.push(pt);
         refreshMarkers();
         updatePreview();
     });
@@ -227,12 +246,29 @@
         markers.forEach(m => map.removeLayer(m));
         markers = [];
         polyline.setLatLngs([]);
-        document.getElementById('stats').innerText = "Pontos: 0";
+        document.getElementById('stats').innerText = isRallyTwoPointMode() ? "Pontos: 0 / 2" : "Pontos: 0";
         document.getElementById('distanceStats').innerText = "Extensão: 0.00 km";
         document.getElementById('exportStatus').innerText = "";
     }
 
-    function getSmoothedCoords() {
+    function getPathCoords() {
+        if (waypoints.length < 2) return waypoints;
+
+        if (isRallyTwoPointMode()) {
+            const a = waypoints[0];
+            const b = waypoints[1];
+            const segments = 40;
+            const straight = [];
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                straight.push([
+                    a[0] + (b[0] - a[0]) * t,
+                    a[1] + (b[1] - a[1]) * t
+                ]);
+            }
+            return straight;
+        }
+
         if (waypoints.length < 3) return waypoints;
         const isClosed = document.getElementById('trackType').value === 'circuit';
         const sharpness = parseFloat(document.getElementById('sharpness').value);
@@ -244,11 +280,15 @@
     }
 
     function updatePreview() {
-        document.getElementById('stats').innerText = `Pontos: ${waypoints.length}`;
+        const isRally = isRallyTwoPointMode();
+        document.getElementById('stats').innerText = isRally
+            ? `Pontos: ${waypoints.length} / 2`
+            : `Pontos: ${waypoints.length}`;
+
         if (waypoints.length >= 2) {
-            const smoothed = getSmoothedCoords();
-            polyline.setLatLngs(smoothed.map(c => [c[1], c[0]]));
-            const km = turf.length(turf.lineString(smoothed), { units: 'kilometers' });
+            const pathCoords = getPathCoords();
+            polyline.setLatLngs(pathCoords.map(c => [c[1], c[0]]));
+            const km = turf.length(turf.lineString(pathCoords), { units: 'kilometers' });
             document.getElementById('distanceStats').innerText = `Extensão: ${km.toFixed(2)} km`;
         } else {
             polyline.setLatLngs([]);
@@ -423,6 +463,36 @@
 </COLLADA>`;
     }
 
+    function buildKn5HelperBat(slug) {
+        return `@echo off
+chcp 65001 >nul
+echo ========================================================
+echo   Assistente de compilacao KN5 - ${slug}
+echo ========================================================
+echo.
+echo O ficheiro 3D base esta em: source_3d\\${slug}.dae
+echo O ficheiro final esperado pelo jogo e: ${slug}.kn5 (nesta pasta)
+echo.
+
+set "KS_EDITOR="
+if exist "C:\\Program Files (x86)\\Steam\\steamapps\\common\\assettocorsa\\sdk\\editor\\ksEditor.exe" (
+    set "KS_EDITOR=C:\\Program Files (x86)\\Steam\\steamapps\\common\\assettocorsa\\sdk\\editor\\ksEditor.exe"
+)
+if exist "C:\\Program Files\\Steam\\steamapps\\common\\assettocorsa\\sdk\\editor\\ksEditor.exe" (
+    set "KS_EDITOR=C:\\Program Files\\Steam\\steamapps\\common\\assettocorsa\\sdk\\editor\\ksEditor.exe"
+)
+
+if defined KS_EDITOR (
+    echo ksEditor encontrado em: "%KS_EDITOR%"
+    start "" "%KS_EDITOR%"
+) else (
+    echo ksEditor.exe nao encontrado automaticamente nos caminhos padrao do Steam.
+    echo Converta source_3d\\${slug}.dae para .fbx, abra no ksEditor e guarde como ${slug}.kn5 aqui.
+)
+pause
+`;
+    }
+
     function buildUiTrackJson(slug, trackType, lengthMeters, widthMeters, isClosed) {
         const tags = trackType === "circuit"
             ? ["circuit"]
@@ -432,7 +502,7 @@
 
         return JSON.stringify({
             name: slug.replace(/_/g, " ").toUpperCase(),
-            description: `Pista gerada (${trackType}) - Extensão: ${(lengthMeters / 1000).toFixed(2)} km. Converta source_3d/${slug}.dae para .fbx e compile ${slug}.kn5 no ksEditor.`,
+            description: `Pista gerada (${trackType}) - Extensão: ${(lengthMeters / 1000).toFixed(2)} km`,
             tags: tags,
             country: "Brazil",
             city: "",
@@ -570,8 +640,11 @@
     }
 
     async function exportFullTrackZip() {
-        if (waypoints.length < 3) {
-            alert("Marque pelo menos 3 pontos no mapa!");
+        const minPoints = isRallyTwoPointMode() ? 2 : 3;
+        if (waypoints.length < minPoints) {
+            alert(isRallyTwoPointMode()
+                ? "Marque os 2 pontos (A = Largada e B = Chegada) no mapa!"
+                : "Marque pelo menos 3 pontos no mapa!");
             return;
         }
 
@@ -584,7 +657,7 @@
         const centerMesh = document.getElementById('centerMesh').checked;
 
         btn.disabled = true;
-        const coords = getSmoothedCoords();
+        const coords = getPathCoords();
         let elevations = new Array(coords.length).fill(0);
 
         if (useElevation) {
@@ -596,7 +669,7 @@
             }
         }
 
-        statusEl.innerText = "Montando malha .DAE e estrutura de pastas...";
+        statusEl.innerText = "Montando pacote .ZIP...";
 
         const trackWidth = parseFloat(document.getElementById('trackWidth').value);
         const halfWidth = trackWidth / 2;
@@ -651,6 +724,7 @@
         uiFolder.file("preview.png", images.previewDataUrl, { base64: true });
         uiFolder.file("outline.png", images.outlineDataUrl, { base64: true });
         dataFolder.file("surfaces.ini", buildSurfacesIni(trackType));
+        root.file("gerar_kn5.bat", buildKn5HelperBat(slug));
 
         const blob = await zip.generateAsync({ type: "blob" });
         const link = document.createElement("a");
@@ -662,6 +736,8 @@
         statusEl.innerText = `Pacote ${slug}_assetto_corsa.zip gerado!`;
         btn.disabled = false;
     }
+
+    onTrackTypeChange();
 </script>
 </body>
 </html>
