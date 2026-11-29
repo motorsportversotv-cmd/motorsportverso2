@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Gerador de Pista Assetto Corsa (Circuito / Rally / Hillclimb)</title>
+    <title>Gerador Completo de Pista Assetto Corsa (ZIP Pronto)</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
         #map { flex: 1; height: 100%; cursor: crosshair; }
-        #panel { width: 350px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; }
+        #panel { width: 355px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
         button { padding: 11px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         button:hover { background: #b80500; }
         button:disabled { background: #666; cursor: not-allowed; }
@@ -32,13 +32,13 @@
     <h2>AC Track Generator</h2>
     <p class="info">
         1. Pesquise o local e marque o traçado.<br>
-        2. Centralize os pontos se quiser.<br>
-        3. Exporte os ficheiros base da pista para o Assetto Corsa.
+        2. Ajuste largura, relevo e curvas.<br>
+        3. Baixe o <b>.ZIP completo</b> com todas as pastas do Assetto Corsa.
     </p>
 
     <div>
         <label for="trackName">Nome da Pista (pasta / ID):</label>
-        <input type="text" id="trackName" value="serra_test" placeholder="ex: interlagos_custom">
+        <input type="text" id="trackName" value="serra_test" placeholder="ex: ss_dom_pedro">
     </div>
 
     <div>
@@ -77,9 +77,12 @@
         <label style="cursor: pointer;">
             <input type="checkbox" id="centerMesh" checked style="width:auto; display:inline;"> Centralizar Malha 3D no Centro (X=0, Z=0)
         </label>
+        <label style="cursor: pointer;">
+            <input type="checkbox" id="addShoulder" checked style="width:auto; display:inline;"> Gerar Margem Lateral (1GRASS)
+        </label>
     </div>
 
-    <button type="button" id="exportBtn" onclick="exportTrackFiles()">Exportar Ficheiros da Pista</button>
+    <button type="button" id="exportBtn" onclick="exportFullTrackZip()">Baixar Pacote Completo (.ZIP)</button>
     <button type="button" class="secondary" onclick="centerAllPoints()">Centralizar Todos os Pontos</button>
     <button type="button" class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
     <button type="button" class="secondary" onclick="clearTrack()">Limpar Tudo</button>
@@ -94,6 +97,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <script>
     const map = L.map('map').setView([-25.445, -49.196], 15);
@@ -114,31 +118,19 @@
             .replace(/^_+|_+$/g, "") || "track_custom";
     }
 
-    function triggerDownload(content, filename, mimeType = "text/plain;charset=utf-8") {
-        const blob = new Blob([content], { type: mimeType });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = filename;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    }
-
     function centerAllPoints() {
         const statusEl = document.getElementById('exportStatus');
         if (waypoints.length === 0) {
             statusEl.innerText = "Nenhum ponto marcado para centralizar.";
             return;
         }
-
         if (waypoints.length === 1) {
             map.setView([waypoints[0][1], waypoints[0][0]], 16);
             statusEl.innerText = "Mapa centralizado no ponto único.";
             return;
         }
-
         const latLngs = waypoints.map(pt => [pt[1], pt[0]]);
-        const bounds = L.latLngBounds(latLngs);
-        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 17 });
+        map.fitBounds(L.latLngBounds(latLngs), { padding: [50, 50], maxZoom: 17 });
         statusEl.innerText = `Todos os ${waypoints.length} pontos centralizados na tela.`;
     }
 
@@ -165,36 +157,25 @@
     async function searchLocation() {
         const query = document.getElementById('searchInput').value.trim();
         const statusEl = document.getElementById('searchStatus');
-
         if (!query) {
             statusEl.innerText = "Digite um local para pesquisar.";
             return;
         }
-
         statusEl.innerText = "Buscando...";
-
         try {
             const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
             const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
             if (!response.ok) throw new Error("Falha na requisição");
-
             const data = await response.json();
             if (!data || data.length === 0) {
                 statusEl.innerText = "Local não encontrado.";
                 return;
             }
-
             const lat = parseFloat(data[0].lat);
             const lon = parseFloat(data[0].lon);
-
             map.setView([lat, lon], 14);
-
             if (searchMarker) map.removeLayer(searchMarker);
-            searchMarker = L.marker([lat, lon])
-                .addTo(map)
-                .bindPopup(data[0].display_name)
-                .openPopup();
-
+            searchMarker = L.marker([lat, lon]).addTo(map).bindPopup(data[0].display_name).openPopup();
             statusEl.innerText = "Local encontrado!";
         } catch (err) {
             statusEl.innerText = "Erro ao buscar local.";
@@ -209,7 +190,6 @@
         waypoints.forEach((pt, index) => {
             let fillColor = '#e10600';
             let radius = 5;
-
             if (index === 0) {
                 fillColor = '#00c853';
                 radius = 7;
@@ -217,7 +197,6 @@
                 fillColor = '#2979ff';
                 radius = 7;
             }
-
             const marker = L.circleMarker([pt[1], pt[0]], {
                 radius: radius,
                 color: '#fff',
@@ -229,8 +208,7 @@
     }
 
     map.on('click', function(e) {
-        const pt = [e.latlng.lng, e.latlng.lat];
-        waypoints.push(pt);
+        waypoints.push([e.latlng.lng, e.latlng.lat]);
         refreshMarkers();
         updatePreview();
     });
@@ -256,11 +234,8 @@
         if (waypoints.length < 3) return waypoints;
         const isClosed = document.getElementById('trackType').value === 'circuit';
         const sharpness = parseFloat(document.getElementById('sharpness').value);
-
         let pts = [...waypoints];
-        if (isClosed) {
-            pts.push(pts[0]);
-        }
+        if (isClosed) pts.push(pts[0]);
         const line = turf.lineString(pts);
         const curved = turf.bezierSpline(line, { resolution: 10000, sharpness: sharpness });
         return curved.geometry.coordinates;
@@ -270,11 +245,8 @@
         document.getElementById('stats').innerText = `Pontos: ${waypoints.length}`;
         if (waypoints.length >= 2) {
             const smoothed = getSmoothedCoords();
-            const latLngs = smoothed.map(c => [c[1], c[0]]);
-            polyline.setLatLngs(latLngs);
-
-            const line = turf.lineString(smoothed);
-            const km = turf.length(line, { units: 'kilometers' });
+            polyline.setLatLngs(smoothed.map(c => [c[1], c[0]]));
+            const km = turf.length(turf.lineString(smoothed), { units: 'kilometers' });
             document.getElementById('distanceStats').innerText = `Extensão: ${km.toFixed(2)} km`;
         } else {
             polyline.setLatLngs([]);
@@ -302,14 +274,6 @@
         return data.results.map(r => r.elevation - baseElev);
     }
 
-    function appendPointObject(name, x, y, z, vertexOffset) {
-        return (
-            `o ${name}\n` +
-            `v ${x.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}\n` +
-            `p ${vertexOffset + 1}\n`
-        );
-    }
-
     function buildUiTrackJson(slug, trackType, lengthMeters, widthMeters, isClosed) {
         const tags = trackType === "circuit"
             ? ["circuit"]
@@ -319,7 +283,7 @@
 
         return JSON.stringify({
             name: slug.replace(/_/g, " ").toUpperCase(),
-            description: `Gerado com AC Track Generator (${trackType}). Converta a malha para .kn5 via ksEditor e coloque este ficheiro em ui/ui_track.json.`,
+            description: `Pista gerada (${trackType}) - Extensão: ${(lengthMeters / 1000).toFixed(2)} km`,
             tags: tags,
             country: "Brazil",
             city: "",
@@ -331,14 +295,14 @@
     }
 
     function buildSurfacesIni(trackType) {
-        const grip = trackType === "rally" ? "0.88" : "0.97";
+        const roadGrip = trackType === "rally" ? "0.88" : "0.97";
         return (
             `[SURFACE_0]\n` +
             `KEY=ROAD\n` +
             `WAV=road\n` +
             `WAV_PITCH=1.0\n` +
             `FF_EFFECT=0\n` +
-            `GRIP=${grip}\n` +
+            `GRIP=${roadGrip}\n` +
             `DAMPING=0.05\n` +
             `DIRT_ADDITIVE=0\n` +
             `BLACK_FLAG_TIME=0\n` +
@@ -347,11 +311,123 @@
             `SIN_LENGTH=0.0\n` +
             `IS_PITLANE=0\n` +
             `VIBRATION_GAIN=0.2\n` +
-            `VIBRATION_LENGTH=0.5\n`
+            `VIBRATION_LENGTH=0.5\n\n` +
+            `[SURFACE_1]\n` +
+            `KEY=GRASS\n` +
+            `WAV=grass\n` +
+            `WAV_PITCH=1.0\n` +
+            `FF_EFFECT=0\n` +
+            `GRIP=0.72\n` +
+            `DAMPING=0.12\n` +
+            `DIRT_ADDITIVE=1\n` +
+            `BLACK_FLAG_TIME=0\n` +
+            `IS_VALID_TRACK=0\n` +
+            `SIN_HEIGHT=0.015\n` +
+            `SIN_LENGTH=0.4\n` +
+            `IS_PITLANE=0\n` +
+            `VIBRATION_GAIN=0.45\n` +
+            `VIBRATION_LENGTH=0.8\n\n` +
+            `[SURFACE_2]\n` +
+            `KEY=KERB\n` +
+            `WAV=kerb\n` +
+            `WAV_PITCH=1.0\n` +
+            `FF_EFFECT=1\n` +
+            `GRIP=0.92\n` +
+            `DAMPING=0.05\n` +
+            `DIRT_ADDITIVE=0\n` +
+            `BLACK_FLAG_TIME=0\n` +
+            `IS_VALID_TRACK=1\n` +
+            `SIN_HEIGHT=0.01\n` +
+            `SIN_LENGTH=0.3\n` +
+            `IS_PITLANE=0\n` +
+            `VIBRATION_GAIN=0.35\n` +
+            `VIBRATION_LENGTH=0.4\n`
         );
     }
 
-    async function exportTrackFiles() {
+    function buildMtlFile() {
+        return (
+            `newmtl MAT_ROAD\n` +
+            `Kd 0.22 0.22 0.24\n` +
+            `Ks 0.05 0.05 0.05\n` +
+            `Ns 10.0\n\n` +
+            `newmtl MAT_GRASS\n` +
+            `Kd 0.18 0.34 0.14\n` +
+            `Ks 0.02 0.02 0.02\n` +
+            `Ns 5.0\n`
+        );
+    }
+
+    function renderTrackCanvases(points, slug, trackType, lengthMeters) {
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        points.forEach(p => {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.z < minZ) minZ = p.z;
+            if (p.z > maxZ) maxZ = p.z;
+        });
+        const spanX = (maxX - minX) || 1;
+        const spanZ = (maxZ - minZ) || 1;
+
+        function drawPath(ctx, w, h, pad, strokeColor, lineWidth) {
+            const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
+            const offsetX = (w - spanX * scale) / 2;
+            const offsetY = (h - spanZ * scale) / 2;
+
+            ctx.beginPath();
+            points.forEach((p, idx) => {
+                const px = offsetX + (p.x - minX) * scale;
+                const py = offsetY + (p.z - minZ) * scale;
+                if (idx === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.stroke();
+
+            // Ponto de largada
+            const startX = offsetX + (points[0].x - minX) * scale;
+            const startY = offsetY + (points[0].z - minZ) * scale;
+            ctx.fillStyle = "#00c853";
+            ctx.beginPath();
+            ctx.arc(startX, startY, lineWidth * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 1. outline.png (fundo transparente)
+        const outlineCanvas = document.createElement("canvas");
+        outlineCanvas.width = 512;
+        outlineCanvas.height = 512;
+        const oCtx = outlineCanvas.getContext("2d");
+        drawPath(oCtx, 512, 512, 48, "#ffffff", 6);
+
+        // 2. preview.png (1022x575)
+        const previewCanvas = document.createElement("canvas");
+        previewCanvas.width = 1022;
+        previewCanvas.height = 575;
+        const pCtx = previewCanvas.getContext("2d");
+        pCtx.fillStyle = "#141416";
+        pCtx.fillRect(0, 0, 1022, 575);
+
+        drawPath(pCtx, 1022, 500, 70, "#e10600", 8);
+
+        pCtx.fillStyle = "#ffffff";
+        pCtx.font = "bold 30px sans-serif";
+        pCtx.fillText(slug.replace(/_/g, " ").toUpperCase(), 36, 515);
+
+        pCtx.fillStyle = "#aaaaaa";
+        pCtx.font = "18px sans-serif";
+        pCtx.fillText(`Modo: ${trackType.toUpperCase()}  |  Extensão: ${(lengthMeters / 1000).toFixed(2)} km`, 36, 545);
+
+        return {
+            outlineDataUrl: outlineCanvas.toDataURL("image/png").split(",")[1],
+            previewDataUrl: previewCanvas.toDataURL("image/png").split(",")[1]
+        };
+    }
+
+    async function exportFullTrackZip() {
         if (waypoints.length < 3) {
             alert("Marque pelo menos 3 pontos no mapa!");
             return;
@@ -364,6 +440,7 @@
         const isClosed = trackType === 'circuit';
         const useElevation = document.getElementById('useElevation').checked;
         const centerMesh = document.getElementById('centerMesh').checked;
+        const addShoulder = document.getElementById('addShoulder').checked;
 
         btn.disabled = true;
         const coords = getSmoothedCoords();
@@ -373,17 +450,18 @@
             statusEl.innerText = "Consultando elevação real do terreno...";
             try {
                 elevations = await fetchElevations(coords);
-                statusEl.innerText = "Elevação carregada! Gerando ficheiros...";
             } catch (e) {
-                statusEl.innerText = "Aviso: Falha na API de relevo. Exportando plano (Y=0).";
+                statusEl.innerText = "Aviso: Falha na API de relevo. Usando Y=0.";
             }
-        } else {
-            statusEl.innerText = "Gerando ficheiros da pista...";
         }
+
+        statusEl.innerText = "Montando malha 3D e estrutura de pastas...";
 
         const trackWidth = parseFloat(document.getElementById('trackWidth').value);
         const halfWidth = trackWidth / 2;
+        const shoulderWidth = halfWidth + 6;
         const origin = coords[0];
+
         let points = coords.map((c, idx) => {
             const p = latLonToMeters(c[0], c[1], origin[0], origin[1]);
             return { x: p.x, y: elevations[idx], z: p.z };
@@ -396,19 +474,25 @@
             points = points.map(p => ({ x: p.x - centerX, y: p.y, z: p.z - centerZ }));
         }
 
-        let objContent = `# Gerado por AC Track Generator (${slug} - ${trackType.toUpperCase()})\n`;
-        objContent += "o 1ROAD_ASPHALT\n";
-        objContent += "vn 0.000 1.000 0.000\n";
+        let objLines = [
+            `# Gerado por AC Track Generator (${slug})`,
+            `mtllib ${slug}.mtl`,
+            `vn 0.000 1.000 0.000`,
+            `o 1ROAD_ASPHALT`,
+            `usemtl MAT_ROAD`
+        ];
 
-        let vertices = [];
-        let uvs = [];
-        let faces = [];
+        let roadVerts = [];
+        let roadUvs = [];
+        let roadFaces = [];
+        let grassVerts = [];
+        let grassFaces = [];
+        let normalsCache = [];
         let distanceTraveled = 0;
 
         for (let i = 0; i < points.length; i++) {
             const curr = points[i];
             const next = points[(i + 1) % points.length];
-            
             if (i > 0) {
                 const prev = points[i - 1];
                 distanceTraveled += Math.hypot(curr.x - prev.x, curr.z - prev.z);
@@ -416,7 +500,6 @@
 
             let dx = next.x - curr.x;
             let dz = next.z - curr.z;
-            
             if (i === points.length - 1 && !isClosed) {
                 const prev = points[i - 1];
                 dx = curr.x - prev.x;
@@ -426,13 +509,19 @@
             const len = Math.hypot(dx, dz) || 1;
             const nx = -dz / len;
             const nz = dx / len;
+            normalsCache.push({ nx, nz });
 
-            vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z + nz * halfWidth).toFixed(3)}`);
-            vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z - nz * halfWidth).toFixed(3)}`);
+            roadVerts.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z + nz * halfWidth).toFixed(3)}`);
+            roadVerts.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z - nz * halfWidth).toFixed(3)}`);
 
             const vCoord = (distanceTraveled / 10).toFixed(3);
-            uvs.push(`vt 0.000 ${vCoord}`);
-            uvs.push(`vt 1.000 ${vCoord}`);
+            roadUvs.push(`vt 0.000 ${vCoord}`);
+            roadUvs.push(`vt 1.000 ${vCoord}`);
+
+            if (addShoulder) {
+                grassVerts.push(`v ${(curr.x + nx * shoulderWidth).toFixed(3)} ${(curr.y - 0.03).toFixed(3)} ${(curr.z + nz * shoulderWidth).toFixed(3)}`);
+                grassVerts.push(`v ${(curr.x - nx * shoulderWidth).toFixed(3)} ${(curr.y - 0.03).toFixed(3)} ${(curr.z - nz * shoulderWidth).toFixed(3)}`);
+            }
         }
 
         const limit = points.length - 1;
@@ -441,48 +530,82 @@
             const v2 = i * 2 + 2;
             const v3 = (i + 1) * 2 + 1;
             const v4 = (i + 1) * 2 + 2;
-
-            faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
-            faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
+            roadFaces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
+            roadFaces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
         }
 
-        objContent += vertices.join("\n") + "\n";
-        objContent += uvs.join("\n") + "\n";
-        objContent += faces.join("\n") + "\n";
+        objLines.push(...roadVerts, ...roadUvs, ...roadFaces);
 
-        let vIndex = vertices.length;
+        let totalVerts = roadVerts.length;
+
+        if (addShoulder) {
+            objLines.push(`o 1GRASS_TERRAIN`, `usemtl MAT_GRASS`);
+            objLines.push(...grassVerts);
+            const gOffset = totalVerts;
+            for (let i = 0; i < limit; i++) {
+                const g1 = gOffset + i * 2 + 1;
+                const g2 = gOffset + i * 2 + 2;
+                const g3 = gOffset + (i + 1) * 2 + 1;
+                const g4 = gOffset + (i + 1) * 2 + 2;
+                grassFaces.push(`f ${g1}/1/1 ${g3}/1/1 ${g2}/1/1`);
+                grassFaces.push(`f ${g2}/1/1 ${g3}/1/1 ${g4}/1/1`);
+            }
+            objLines.push(...grassFaces);
+            totalVerts += grassVerts.length;
+        }
+
+        function addPointObj(name, x, y, z) {
+            totalVerts += 1;
+            objLines.push(`o ${name}`, `v ${x.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}`, `p ${totalVerts}`);
+        }
+
         const startPt = points[0];
-        const nextStart = points[1];
-        const sLen = Math.hypot(nextStart.x - startPt.x, nextStart.z - startPt.z) || 1;
-        const sNx = -(nextStart.z - startPt.z) / sLen;
-        const sNz = (nextStart.x - startPt.x) / sLen;
-
+        const sN = normalsCache[0];
         const endPt = points[points.length - 1];
-        const prevEnd = points[points.length - 2];
-        const eLen = Math.hypot(endPt.x - prevEnd.x, endPt.z - prevEnd.z) || 1;
-        const eNx = -(endPt.z - prevEnd.z) / eLen;
-        const eNz = (endPt.x - prevEnd.x) / eLen;
+        const eN = normalsCache[points.length - 1];
 
-        objContent += appendPointObject("AC_START_0", startPt.x, startPt.y + 0.1, startPt.z, vIndex++);
-        objContent += appendPointObject("AC_PIT_0", startPt.x + sNx * (halfWidth * 1.4), startPt.y + 0.1, startPt.z + sNz * (halfWidth * 1.4), vIndex++);
+        addPointObj("AC_START_0", startPt.x, startPt.y + 0.1, startPt.z);
+        addPointObj("AC_PIT_0", startPt.x + sN.nx * (halfWidth * 1.3), startPt.y + 0.1, startPt.z + sN.nz * (halfWidth * 1.3));
 
         if (isClosed) {
-            objContent += appendPointObject("AC_TIME_0_L", startPt.x + sNx * halfWidth, startPt.y + 0.1, startPt.z + sNz * halfWidth, vIndex++);
-            objContent += appendPointObject("AC_TIME_0_R", startPt.x - sNx * halfWidth, startPt.y + 0.1, startPt.z - sNz * halfWidth, vIndex++);
+            addPointObj("AC_TIME_0_L", startPt.x + sN.nx * halfWidth, startPt.y + 0.1, startPt.z + sN.nz * halfWidth);
+            addPointObj("AC_TIME_0_R", startPt.x - sN.nx * halfWidth, startPt.y + 0.1, startPt.z - sN.nz * halfWidth);
         } else {
-            objContent += appendPointObject("AC_AB_START_L", startPt.x + sNx * halfWidth, startPt.y + 0.1, startPt.z + sNz * halfWidth, vIndex++);
-            objContent += appendPointObject("AC_AB_START_R", startPt.x - sNx * halfWidth, startPt.y + 0.1, startPt.z - sNz * halfWidth, vIndex++);
-            objContent += appendPointObject("AC_AB_FINISH_L", endPt.x + eNx * halfWidth, endPt.y + 0.1, endPt.z + eNz * halfWidth, vIndex++);
-            objContent += appendPointObject("AC_AB_FINISH_R", endPt.x - eNx * halfWidth, endPt.y + 0.1, endPt.z - eNz * halfWidth, vIndex++);
+            addPointObj("AC_AB_START_L", startPt.x + sN.nx * halfWidth, startPt.y + 0.1, startPt.z + sN.nz * halfWidth);
+            addPointObj("AC_AB_START_R", startPt.x - sN.nx * halfWidth, startPt.y + 0.1, startPt.z - sN.nz * halfWidth);
+            addPointObj("AC_AB_FINISH_L", endPt.x + eN.nx * halfWidth, endPt.y + 0.1, endPt.z + eN.nz * halfWidth);
+            addPointObj("AC_AB_FINISH_R", endPt.x - eN.nx * halfWidth, endPt.y + 0.1, endPt.z - eN.nz * halfWidth);
         }
 
-        triggerDownload(objContent, `${slug}.obj`);
-        setTimeout(() => triggerDownload(buildUiTrackJson(slug, trackType, distanceTraveled, trackWidth, isClosed), `ui_track.json`, "application/json;charset=utf-8"), 200);
-        setTimeout(() => triggerDownload(buildSurfacesIni(trackType), `surfaces.ini`), 400);
+        const images = renderTrackCanvases(points, slug, trackType, distanceTraveled);
 
-        statusEl.innerText = `Exportados: ${slug}.obj, ui_track.json e surfaces.ini!`;
+        const zip = new JSZip();
+        const root = zip.folder(slug);
+        const uiFolder = root.folder("ui");
+        const dataFolder = root.folder("data");
+        const sourceFolder = root.folder("source_3d");
+
+        sourceFolder.file(`${slug}.obj`, objLines.join("\n"));
+        sourceFolder.file(`${slug}.mtl`, buildMtlFile());
+
+        uiFolder.file("ui_track.json", buildUiTrackJson(slug, trackType, distanceTraveled, trackWidth, isClosed));
+        uiFolder.file("preview.png", images.previewDataUrl, { base64: true });
+        uiFolder.file("outline.png", images.outlineDataUrl, { base64: true });
+
+        dataFolder.file("surfaces.ini", buildSurfacesIni(trackType));
+        dataFolder.file("ai_hints.ini", "[HEADER]\nVERSION=1\n");
+
+        const blob = await zip.generateAsync({ type: "blob" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${slug}_assetto_corsa.zip`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+
+        statusEl.innerText = `Pacote ${slug}_assetto_corsa.zip gerado com sucesso!`;
         btn.disabled = false;
     }
 </script>
 </body>
 </html>
+
