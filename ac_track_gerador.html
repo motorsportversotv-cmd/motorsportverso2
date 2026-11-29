@@ -7,7 +7,7 @@
     <style>
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
         #map { flex: 1; height: 100%; cursor: crosshair; }
-        #panel { width: 340px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+        #panel { width: 350px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; }
         button { padding: 11px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         button:hover { background: #b80500; }
         button:disabled { background: #666; cursor: not-allowed; }
@@ -15,12 +15,12 @@
         button.secondary:hover { background: #555; }
         button.search-btn { padding: 8px 12px; background: #2b6cb0; }
         button.search-btn:hover { background: #2c5282; }
-        input, select, label { display: block; width: 100%; margin-top: 5px; }
+        input, select, label { display: block; width: 100%; margin-top: 4px; }
         input[type="number"], input[type="text"], select { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
         input[type="range"] { padding: 0; }
-        .search-row { display: flex; gap: 8px; margin-top: 5px; }
+        .search-row { display: flex; gap: 8px; margin-top: 4px; }
         .search-row input { margin-top: 0; flex: 1; }
-        .info { font-size: 0.85em; color: #aaa; line-height: 1.4; }
+        .info { font-size: 0.82em; color: #aaa; line-height: 1.35; }
         .status-msg { font-size: 0.82em; color: #90cdf4; margin-top: 4px; min-height: 1.2em; }
         .badge-row { display: flex; justify-content: space-between; font-size: 0.85em; background: #2a2a2a; padding: 8px 10px; border-radius: 4px; }
     </style>
@@ -33,8 +33,13 @@
     <p class="info">
         1. Pesquise o local e marque o traçado.<br>
         2. Centralize os pontos se quiser.<br>
-        3. Exporte o <b>.OBJ</b> configurado.
+        3. Exporte os ficheiros base da pista para o Assetto Corsa.
     </p>
+
+    <div>
+        <label for="trackName">Nome da Pista (pasta / ID):</label>
+        <input type="text" id="trackName" value="serra_test" placeholder="ex: interlagos_custom">
+    </div>
 
     <div>
         <label for="searchInput">Pesquisar local / serra / autódromo:</label>
@@ -74,7 +79,7 @@
         </label>
     </div>
 
-    <button type="button" id="exportBtn" onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
+    <button type="button" id="exportBtn" onclick="exportTrackFiles()">Exportar Ficheiros da Pista</button>
     <button type="button" class="secondary" onclick="centerAllPoints()">Centralizar Todos os Pontos</button>
     <button type="button" class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
     <button type="button" class="secondary" onclick="clearTrack()">Limpar Tudo</button>
@@ -100,6 +105,23 @@
     let markers = [];
     let polyline = L.polyline([], { color: '#e10600', weight: 4 }).addTo(map);
     let searchMarker = null;
+
+    function sanitizeSlug(name) {
+        return (name || "track_custom")
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]+/g, "_")
+            .replace(/^_+|_+$/g, "") || "track_custom";
+    }
+
+    function triggerDownload(content, filename, mimeType = "text/plain;charset=utf-8") {
+        const blob = new Blob([content], { type: mimeType });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
 
     function centerAllPoints() {
         const statusEl = document.getElementById('exportStatus');
@@ -288,7 +310,48 @@
         );
     }
 
-    async function exportOBJ() {
+    function buildUiTrackJson(slug, trackType, lengthMeters, widthMeters, isClosed) {
+        const tags = trackType === "circuit"
+            ? ["circuit"]
+            : trackType === "rally"
+                ? ["rally", "point to point"]
+                : ["hillclimb", "point to point"];
+
+        return JSON.stringify({
+            name: slug.replace(/_/g, " ").toUpperCase(),
+            description: `Gerado com AC Track Generator (${trackType}). Converta a malha para .kn5 via ksEditor e coloque este ficheiro em ui/ui_track.json.`,
+            tags: tags,
+            country: "Brazil",
+            city: "",
+            length: `${Math.round(lengthMeters)}m`,
+            width: `${Math.round(widthMeters)}m`,
+            pitboxes: "12",
+            run: isClosed ? "clockwise" : "point_to_point"
+        }, null, 2);
+    }
+
+    function buildSurfacesIni(trackType) {
+        const grip = trackType === "rally" ? "0.88" : "0.97";
+        return (
+            `[SURFACE_0]\n` +
+            `KEY=ROAD\n` +
+            `WAV=road\n` +
+            `WAV_PITCH=1.0\n` +
+            `FF_EFFECT=0\n` +
+            `GRIP=${grip}\n` +
+            `DAMPING=0.05\n` +
+            `DIRT_ADDITIVE=0\n` +
+            `BLACK_FLAG_TIME=0\n` +
+            `IS_VALID_TRACK=1\n` +
+            `SIN_HEIGHT=0.0\n` +
+            `SIN_LENGTH=0.0\n` +
+            `IS_PITLANE=0\n` +
+            `VIBRATION_GAIN=0.2\n` +
+            `VIBRATION_LENGTH=0.5\n`
+        );
+    }
+
+    async function exportTrackFiles() {
         if (waypoints.length < 3) {
             alert("Marque pelo menos 3 pontos no mapa!");
             return;
@@ -296,6 +359,7 @@
 
         const btn = document.getElementById('exportBtn');
         const statusEl = document.getElementById('exportStatus');
+        const slug = sanitizeSlug(document.getElementById('trackName').value);
         const trackType = document.getElementById('trackType').value;
         const isClosed = trackType === 'circuit';
         const useElevation = document.getElementById('useElevation').checked;
@@ -309,15 +373,16 @@
             statusEl.innerText = "Consultando elevação real do terreno...";
             try {
                 elevations = await fetchElevations(coords);
-                statusEl.innerText = "Elevação carregada! Gerando arquivo...";
+                statusEl.innerText = "Elevação carregada! Gerando ficheiros...";
             } catch (e) {
                 statusEl.innerText = "Aviso: Falha na API de relevo. Exportando plano (Y=0).";
             }
         } else {
-            statusEl.innerText = "Gerando pista plana...";
+            statusEl.innerText = "Gerando ficheiros da pista...";
         }
 
-        const halfWidth = parseFloat(document.getElementById('trackWidth').value) / 2;
+        const trackWidth = parseFloat(document.getElementById('trackWidth').value);
+        const halfWidth = trackWidth / 2;
         const origin = coords[0];
         let points = coords.map((c, idx) => {
             const p = latLonToMeters(c[0], c[1], origin[0], origin[1]);
@@ -331,7 +396,7 @@
             points = points.map(p => ({ x: p.x - centerX, y: p.y, z: p.z - centerZ }));
         }
 
-        let objContent = "# Gerado por AC Track Generator\n";
+        let objContent = `# Gerado por AC Track Generator (${slug} - ${trackType.toUpperCase()})\n`;
         objContent += "o 1ROAD_ASPHALT\n";
         objContent += "vn 0.000 1.000 0.000\n";
 
@@ -411,13 +476,11 @@
             objContent += appendPointObject("AC_AB_FINISH_R", endPt.x - eNx * halfWidth, endPt.y + 0.1, endPt.z - eNz * halfWidth, vIndex++);
         }
 
-        const blob = new Blob([objContent], { type: 'text/plain' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `pista_${trackType}.obj`;
-        link.click();
+        triggerDownload(objContent, `${slug}.obj`);
+        setTimeout(() => triggerDownload(buildUiTrackJson(slug, trackType, distanceTraveled, trackWidth, isClosed), `ui_track.json`, "application/json;charset=utf-8"), 200);
+        setTimeout(() => triggerDownload(buildSurfacesIni(trackType), `surfaces.ini`), 400);
 
-        statusEl.innerText = `Arquivo pista_${trackType}.obj exportado!`;
+        statusEl.innerText = `Exportados: ${slug}.obj, ui_track.json e surfaces.ini!`;
         btn.disabled = false;
     }
 </script>
