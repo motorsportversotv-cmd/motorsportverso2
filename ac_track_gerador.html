@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Gerador de Pista Assetto Corsa (OSM -> OBJ)</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
+    <!-- CSS do Leaflet corrigido -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
-        #map { flex: 1; height: 100%; }
+        #map { flex: 1; height: 100%; cursor: crosshair; }
         #panel { width: 320px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 15px; }
         button { padding: 12px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         button:hover { background: #b80500; }
         button.secondary { background: #444; }
+        button.secondary:hover { background: #555; }
         input, label { display: block; width: 100%; margin-top: 5px; }
-        input[type="number"] { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; }
+        input[type="number"] { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
         .info { font-size: 0.85em; color: #aaa; line-height: 1.4; }
     </style>
 </head>
@@ -21,29 +23,36 @@
 <div id="map"></div>
 <div id="panel">
     <h2>AC Track Generator</h2>
-    <p class="info">1. Clique no mapa para marcar o traçado.<br>2. Ajuste a largura.<br>3. Exporte o .OBJ e abra no ksEditor.</p>
+    <p class="info">
+        1. Clique no mapa para marcar o traçado.<br>
+        2. Ajuste a largura da pista.<br>
+        3. Exporte o <b>.OBJ</b> e abra no ksEditor.
+    </p>
     
     <div>
         <label>Largura da Pista (metros):</label>
-        <input type="number" id="trackWidth" value="10" min="4" max="30">
+        <input type="number" id="trackWidth" value="12" min="4" max="40">
     </div>
 
     <div>
-        <label><input type="checkbox" id="closedLoop" checked style="width:auto; display:inline;"> Circuito Fechado</label>
+        <label style="cursor: pointer;">
+            <input type="checkbox" id="closedLoop" checked style="width:auto; display:inline;" onchange="updatePreview()"> Circuito Fechado
+        </label>
     </div>
 
     <button onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
-    <button class="secondary" onclick="clearTrack()">Limpar Pontos</button>
+    <button class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
+    <button class="secondary" onclick="clearTrack()">Limpar Tudo</button>
     
     <div id="stats" class="info">Pontos marcados: 0</div>
 </div>
 
-<!-- Bibliotecas Externas -->
-<script src="https://unpkg.com"></script>
-<script src="https://unpkg.com"></script>
+<!-- Scripts do Leaflet e Turf.js corrigidos -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
 
 <script>
-    // Inicializa o mapa (Centralizado em Curitiba / Autódromo como exemplo)
+    // Inicializa o mapa (Centralizado em Curitiba / Autódromo Internacional)
     const map = L.map('map').setView([-25.445, -49.196], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
@@ -53,16 +62,28 @@
     let markers = [];
     let polyline = L.polyline([], { color: '#e10600', weight: 4 }).addTo(map);
 
-    // Adiciona pontos ao clicar no mapa
     map.on('click', function(e) {
         const pt = [e.latlng.lng, e.latlng.lat];
         waypoints.push(pt);
         
-        const marker = L.circleMarker(e.latlng, { radius: 5, color: '#fff', fillColor: '#e10600', fillOpacity: 1 }).addTo(map);
+        const marker = L.circleMarker(e.latlng, { 
+            radius: 5, 
+            color: '#fff', 
+            fillColor: '#e10600', 
+            fillOpacity: 1 
+        }).addTo(map);
         markers.push(marker);
         
         updatePreview();
     });
+
+    function undoPoint() {
+        if (waypoints.length === 0) return;
+        waypoints.pop();
+        const lastMarker = markers.pop();
+        map.removeLayer(lastMarker);
+        updatePreview();
+    }
 
     function clearTrack() {
         waypoints = [];
@@ -79,95 +100,102 @@
             pts.push(pts[0]); // Fecha o loop
         }
         const line = turf.lineString(pts);
-        // Suaviza a linha usando curva Bezier
         const curved = turf.bezierSpline(line, { resolution: 10000, sharpness: 0.5 });
         return curved.geometry.coordinates;
     }
 
     function updatePreview() {
-        document.getElementById('stats').innerText = Pontos marcados: ${waypoints.length};
+        document.getElementById('stats').innerText = `Pontos marcados: ${waypoints.length}`;
         if (waypoints.length >= 2) {
             const smoothed = getSmoothedCoords();
             const latLngs = smoothed.map(c => [c[1], c[0]]);
             polyline.setLatLngs(latLngs);
+        } else {
+            polyline.setLatLngs([]);
         }
     }
 
-    // Converte Lat/Lon para Metros planos relativos ao primeiro ponto
     function latLonToMeters(lon, lat, originLon, originLat) {
-        const R = 6378137; // Raio da Terra em metros
+        const R = 6378137;
         const x = (lon - originLon) * (Math.PI / 180) * R * Math.cos(originLat * Math.PI / 180);
-        const z = -(lat - originLat) * (Math.PI / 180) * R; // Z invertido para o padrão 3D
+        const z = -(lat - originLat) * (Math.PI / 180) * R;
         return { x, z };
     }
 
-    // Gera a malha 3D e baixa o arquivo .OBJ
     function exportOBJ() {
         if (waypoints.length < 3) {
             alert("Marque pelo menos 3 pontos no mapa!");
             return;
         }
 
+        const isClosed = document.getElementById('closedLoop').checked;
         const coords = getSmoothedCoords();
-        const width = parseFloat(document.getElementById('trackWidth').value) / 2;
+        const halfWidth = parseFloat(document.getElementById('trackWidth').value) / 2;
         const origin = coords[0];
 
-        // Converte todos os pontos para metros
         const points = coords.map(c => latLonToMeters(c[0], c[1], origin[0], origin[1]));
 
         let objContent = "# Gerado por AC OSM Track Generator\n";
-        objContent += "o 1ROAD\n"; // Nome obrigatório para o Assetto Corsa reconhecer o asfalto!
+        objContent += "o 1ROAD_ASPHALT\n"; // Prefixo 1ROAD ativa a física de asfalto no AC
+        objContent += "vn 0.000 1.000 0.000\n"; // Normal apontando para cima (Eixo Y)
 
         let vertices = [];
+        let uvs = [];
         let faces = [];
+        let distanceTraveled = 0;
 
-        // Calcula os vértices esquerdo e direito de cada segmento
         for (let i = 0; i < points.length; i++) {
             const curr = points[i];
             const next = points[(i + 1) % points.length];
             
-            // Vetor direção
+            if (i > 0) {
+                const prev = points[i - 1];
+                distanceTraveled += Math.hypot(curr.x - prev.x, curr.z - prev.z);
+            }
+
             let dx = next.x - curr.x;
             let dz = next.z - curr.z;
             
-            // Se for o último ponto de uma pista aberta, usa a direção anterior
-            if (i === points.length - 1 && !document.getElementById('closedLoop').checked) {
+            if (i === points.length - 1 && !isClosed) {
                 const prev = points[i - 1];
                 dx = curr.x - prev.x;
                 dz = curr.z - prev.z;
             }
 
             const len = Math.hypot(dx, dz) || 1;
-            // Vetor perpendicular (normal 2D)
             const nx = -dz / len;
             const nz = dx / len;
 
-            // Vértice Esquerdo e Direito (Y = 0)
-            vertices.push(v ${(curr.x + nx * width).toFixed(3)} 0.000 ${(curr.z + nz * width).toFixed(3)});
-            vertices.push(v ${(curr.x - nx * width).toFixed(3)} 0.000 ${(curr.z - nz * width).toFixed(3)});
+            // Vértices Esquerdo e Direito
+            vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} 0.000 ${(curr.z + nz * halfWidth).toFixed(3)}`);
+            vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} 0.000 ${(curr.z - nz * halfWidth).toFixed(3)}`);
+
+            // Coordenadas UV (repete a textura a cada 10 metros)
+            const vCoord = (distanceTraveled / 10).toFixed(3);
+            uvs.push(`vt 0.000 ${vCoord}`);
+            uvs.push(`vt 1.000 ${vCoord}`);
         }
 
-        // Cria as faces (triângulos) conectando os vértices
-        const limit = document.getElementById('closedLoop').checked ? points.length - 1 : points.length - 1;
+        const limit = points.length - 1;
         for (let i = 0; i < limit; i++) {
             const v1 = i * 2 + 1;
             const v2 = i * 2 + 2;
             const v3 = (i + 1) * 2 + 1;
             const v4 = (i + 1) * 2 + 2;
 
-            // Dois triângulos formando um quadrilátero de asfalto
-            faces.push(f ${v1} ${v2} ${v3});
-            faces.push(f ${v2} ${v4} ${v3});
+            // Ordem anti-horária (CCW) vista de cima para a normal apontar para +Y
+            faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
+            faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
         }
 
         objContent += vertices.join("\n") + "\n";
+        objContent += uvs.join("\n") + "\n";
         objContent += faces.join("\n") + "\n";
 
-        // Faz o download do arquivo
         const blob = new Blob([objContent], { type: 'text/plain' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = 'pista_osm.obj';
+        link.download = 'pista_ac.obj';
         link.click();
     }
 </script>
