@@ -2,24 +2,27 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Gerador de Pista Assetto Corsa (OSM -> OBJ)</title>
+    <title>Gerador de Pista Assetto Corsa (Circuito / Rally / Hillclimb)</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
         #map { flex: 1; height: 100%; cursor: crosshair; }
-        #panel { width: 320px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+        #panel { width: 340px; padding: 20px; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
         button { padding: 12px; background: #e10600; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         button:hover { background: #b80500; }
+        button:disabled { background: #666; cursor: not-allowed; }
         button.secondary { background: #444; }
         button.secondary:hover { background: #555; }
         button.search-btn { padding: 8px 12px; background: #2b6cb0; }
         button.search-btn:hover { background: #2c5282; }
-        input, label { display: block; width: 100%; margin-top: 5px; }
-        input[type="number"], input[type="text"] { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+        input, select, label { display: block; width: 100%; margin-top: 5px; }
+        input[type="number"], input[type="text"], select { padding: 8px; box-sizing: border-box; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+        input[type="range"] { padding: 0; }
         .search-row { display: flex; gap: 8px; margin-top: 5px; }
         .search-row input { margin-top: 0; flex: 1; }
         .info { font-size: 0.85em; color: #aaa; line-height: 1.4; }
-        #searchStatus { font-size: 0.8em; color: #90cdf4; margin-top: 4px; min-height: 1.2em; }
+        .status-msg { font-size: 0.82em; color: #90cdf4; margin-top: 4px; min-height: 1.2em; }
+        .badge-row { display: flex; justify-content: space-between; font-size: 0.85em; background: #2a2a2a; padding: 8px 10px; border-radius: 4px; }
     </style>
 </head>
 <body>
@@ -28,36 +31,56 @@
 <div id="panel">
     <h2>AC Track Generator</h2>
     <p class="info">
-        1. Pesquise ou navegue até o local.<br>
-        2. Clique no mapa para marcar o traçado.<br>
-        3. Ajuste a largura e exporte o <b>.OBJ</b>.
+        1. Pesquise o local (autódromo, serra ou estrada).<br>
+        2. Escolha o tipo de pista e clique no mapa.<br>
+        3. Exporte o <b>.OBJ</b> com elevação real.
     </p>
 
     <div>
-        <label for="searchInput">Pesquisar local / autódromo:</label>
+        <label for="searchInput">Pesquisar local / serra / autódromo:</label>
         <div class="search-row">
-            <input type="text" id="searchInput" placeholder="Ex: Interlagos, Monza, Curitiba..." onkeydown="if(event.key === 'Enter') searchLocation()">
+            <input type="text" id="searchInput" placeholder="Ex: Serra do Rio do Rastro, Interlagos..." onkeydown="if(event.key === 'Enter') searchLocation()">
             <button type="button" class="search-btn" onclick="searchLocation()">Buscar</button>
         </div>
-        <div id="searchStatus"></div>
+        <div id="searchStatus" class="status-msg"></div>
+    </div>
+
+    <div>
+        <label for="trackType">Tipo de Traçado:</label>
+        <select id="trackType" onchange="onTrackTypeChange()">
+            <option value="circuit">Circuito Fechado (Autódromo)</option>
+            <option value="rally">Rally / Estágio (Ponto A → B)</option>
+            <option value="hillclimb">Subida de Montanha (Hillclimb A → B)</option>
+        </select>
     </div>
     
     <div>
         <label for="trackWidth">Largura da Pista (metros):</label>
-        <input type="number" id="trackWidth" value="12" min="4" max="40">
+        <input type="number" id="trackWidth" value="12" min="3" max="40">
+    </div>
+
+    <div>
+        <label for="sharpness">Suavização das Curvas: <span id="sharpnessVal">0.5</span></label>
+        <input type="range" id="sharpness" min="0.1" max="0.9" step="0.1" value="0.5" oninput="document.getElementById('sharpnessVal').innerText = this.value; updatePreview();">
+        <span class="info">Menor = curvas fechadas (hairpins) | Maior = curvas suaves</span>
     </div>
 
     <div>
         <label style="cursor: pointer;">
-            <input type="checkbox" id="closedLoop" checked style="width:auto; display:inline;" onchange="updatePreview()"> Circuito Fechado
+            <input type="checkbox" id="useElevation" checked style="width:auto; display:inline;"> Incluir Elevação Real (Relevo SRTM)
         </label>
     </div>
 
-    <button type="button" onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
+    <button type="button" id="exportBtn" onclick="exportOBJ()">Exportar Pista (.OBJ)</button>
     <button type="button" class="secondary" onclick="undoPoint()">Desfazer Último Ponto</button>
     <button type="button" class="secondary" onclick="clearTrack()">Limpar Tudo</button>
     
-    <div id="stats" class="info">Pontos marcados: 0</div>
+    <div id="exportStatus" class="status-msg"></div>
+
+    <div class="badge-row">
+        <span id="stats">Pontos: 0</span>
+        <span id="distanceStats">Extensão: 0.00 km</span>
+    </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -74,183 +97,11 @@
     let polyline = L.polyline([], { color: '#e10600', weight: 4 }).addTo(map);
     let searchMarker = null;
 
-    async function searchLocation() {
-        const query = document.getElementById('searchInput').value.trim();
-        const statusEl = document.getElementById('searchStatus');
+    function onTrackTypeChange() {
+        const type = document.getElementById('trackType').value;
+        const widthInput = document.getElementById('trackWidth');
+        const sharpnessInput = document.getElementById('sharpness');
 
-        if (!query) {
-            statusEl.innerText = "Digite um local para pesquisar.";
-            return;
-        }
-
-        statusEl.innerText = "Buscando...";
-
-        try {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
-            const response = await fetch(url, {
-                headers: { 'Accept': 'application/json' }
-            });
-
-            if (!response.ok) throw new Error("Falha na requisição");
-
-            const data = await response.json();
-            if (!data || data.length === 0) {
-                statusEl.innerText = "Local não encontrado.";
-                return;
-            }
-
-            const lat = parseFloat(data[0].lat);
-            const lon = parseFloat(data[0].lon);
-
-            map.setView([lat, lon], 15);
-
-            if (searchMarker) {
-                map.removeLayer(searchMarker);
-            }
-            searchMarker = L.marker([lat, lon])
-                .addTo(map)
-                .bindPopup(data[0].display_name)
-                .openPopup();
-
-            statusEl.innerText = "Local encontrado!";
-        } catch (err) {
-            statusEl.innerText = "Erro ao buscar local.";
-        }
-    }
-
-    map.on('click', function(e) {
-        const pt = [e.latlng.lng, e.latlng.lat];
-        waypoints.push(pt);
-        
-        const marker = L.circleMarker(e.latlng, { 
-            radius: 5, 
-            color: '#fff', 
-            fillColor: '#e10600', 
-            fillOpacity: 1 
-        }).addTo(map);
-        markers.push(marker);
-        
-        updatePreview();
-    });
-
-    function undoPoint() {
-        if (waypoints.length === 0) return;
-        waypoints.pop();
-        const lastMarker = markers.pop();
-        map.removeLayer(lastMarker);
-        updatePreview();
-    }
-
-    function clearTrack() {
-        waypoints = [];
-        markers.forEach(m => map.removeLayer(m));
-        markers = [];
-        polyline.setLatLngs([]);
-        document.getElementById('stats').innerText = "Pontos marcados: 0";
-    }
-
-    function getSmoothedCoords() {
-        if (waypoints.length < 3) return waypoints;
-        let pts = [...waypoints];
-        if (document.getElementById('closedLoop').checked) {
-            pts.push(pts[0]);
-        }
-        const line = turf.lineString(pts);
-        const curved = turf.bezierSpline(line, { resolution: 10000, sharpness: 0.5 });
-        return curved.geometry.coordinates;
-    }
-
-    function updatePreview() {
-        document.getElementById('stats').innerText = `Pontos marcados: ${waypoints.length}`;
-        if (waypoints.length >= 2) {
-            const smoothed = getSmoothedCoords();
-            const latLngs = smoothed.map(c => [c[1], c[0]]);
-            polyline.setLatLngs(latLngs);
-        } else {
-            polyline.setLatLngs([]);
-        }
-    }
-
-    function latLonToMeters(lon, lat, originLon, originLat) {
-        const R = 6378137;
-        const x = (lon - originLon) * (Math.PI / 180) * R * Math.cos(originLat * Math.PI / 180);
-        const z = -(lat - originLat) * (Math.PI / 180) * R;
-        return { x, z };
-    }
-
-    function exportOBJ() {
-        if (waypoints.length < 3) {
-            alert("Marque pelo menos 3 pontos no mapa!");
-            return;
-        }
-
-        const isClosed = document.getElementById('closedLoop').checked;
-        const coords = getSmoothedCoords();
-        const halfWidth = parseFloat(document.getElementById('trackWidth').value) / 2;
-        const origin = coords[0];
-
-        const points = coords.map(c => latLonToMeters(c[0], c[1], origin[0], origin[1]));
-
-        let objContent = "# Gerado por AC OSM Track Generator\n";
-        objContent += "o 1ROAD_ASPHALT\n";
-        objContent += "vn 0.000 1.000 0.000\n";
-
-        let vertices = [];
-        let uvs = [];
-        let faces = [];
-        let distanceTraveled = 0;
-
-        for (let i = 0; i < points.length; i++) {
-            const curr = points[i];
-            const next = points[(i + 1) % points.length];
-            
-            if (i > 0) {
-                const prev = points[i - 1];
-                distanceTraveled += Math.hypot(curr.x - prev.x, curr.z - prev.z);
-            }
-
-            let dx = next.x - curr.x;
-            let dz = next.z - curr.z;
-            
-            if (i === points.length - 1 && !isClosed) {
-                const prev = points[i - 1];
-                dx = curr.x - prev.x;
-                dz = curr.z - prev.z;
-            }
-
-            const len = Math.hypot(dx, dz) || 1;
-            const nx = -dz / len;
-            const nz = dx / len;
-
-            vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} 0.000 ${(curr.z + nz * halfWidth).toFixed(3)}`);
-            vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} 0.000 ${(curr.z - nz * halfWidth).toFixed(3)}`);
-
-            const vCoord = (distanceTraveled / 10).toFixed(3);
-            uvs.push(`vt 0.000 ${vCoord}`);
-            uvs.push(`vt 1.000 ${vCoord}`);
-        }
-
-        const limit = points.length - 1;
-        for (let i = 0; i < limit; i++) {
-            const v1 = i * 2 + 1;
-            const v2 = i * 2 + 2;
-            const v3 = (i + 1) * 2 + 1;
-            const v4 = (i + 1) * 2 + 2;
-
-            faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
-            faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
-        }
-
-        objContent += vertices.join("\n") + "\n";
-        objContent += uvs.join("\n") + "\n";
-        objContent += faces.join("\n") + "\n";
-
-        const blob = new Blob([objContent], { type: 'text/plain' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'pista_ac.obj';
-        link.click();
-    }
-</script>
-</body>
-</html>
+        if (type === 'circuit') {
+            widthInput.value = 12;
+            sharpnessInput.value = 0.5
