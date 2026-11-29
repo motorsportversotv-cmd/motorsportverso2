@@ -104,4 +104,257 @@
 
         if (type === 'circuit') {
             widthInput.value = 12;
-            sharpnessInput.value = 0.5
+            sharpnessInput.value = 0.5;
+        } else if (type === 'rally') {
+            widthInput.value = 6;
+            sharpnessInput.value = 0.3;
+        } else if (type === 'hillclimb') {
+            widthInput.value = 8;
+            sharpnessInput.value = 0.3;
+        }
+        document.getElementById('sharpnessVal').innerText = sharpnessInput.value;
+        refreshMarkers();
+        updatePreview();
+    }
+
+    async function searchLocation() {
+        const query = document.getElementById('searchInput').value.trim();
+        const statusEl = document.getElementById('searchStatus');
+
+        if (!query) {
+            statusEl.innerText = "Digite um local para pesquisar.";
+            return;
+        }
+
+        statusEl.innerText = "Buscando...";
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!response.ok) throw new Error("Falha na requisição");
+
+            const data = await response.json();
+            if (!data || data.length === 0) {
+                statusEl.innerText = "Local não encontrado.";
+                return;
+            }
+
+            const lat = parseFloat(data[0].lat);
+            const lon = parseFloat(data[0].lon);
+
+            map.setView([lat, lon], 14);
+
+            if (searchMarker) map.removeLayer(searchMarker);
+            searchMarker = L.marker([lat, lon])
+                .addTo(map)
+                .bindPopup(data[0].display_name)
+                .openPopup();
+
+            statusEl.innerText = "Local encontrado!";
+        } catch (err) {
+            statusEl.innerText = "Erro ao buscar local.";
+        }
+    }
+
+    function refreshMarkers() {
+        markers.forEach(m => map.removeLayer(m));
+        markers = [];
+        const isClosed = document.getElementById('trackType').value === 'circuit';
+
+        waypoints.forEach((pt, index) => {
+            let fillColor = '#e10600';
+            let radius = 5;
+
+            if (index === 0) {
+                fillColor = '#00c853'; // Verde: Largada / Start
+                radius = 7;
+            } else if (!isClosed && index === waypoints.length - 1) {
+                fillColor = '#2979ff'; // Azul: Chegada / Finish (Rally / Hillclimb)
+                radius = 7;
+            }
+
+            const marker = L.circleMarker([pt[1], pt[0]], {
+                radius: radius,
+                color: '#fff',
+                fillColor: fillColor,
+                fillOpacity: 1
+            }).addTo(map);
+            markers.push(marker);
+        });
+    }
+
+    map.on('click', function(e) {
+        const pt = [e.latlng.lng, e.latlng.lat];
+        waypoints.push(pt);
+        refreshMarkers();
+        updatePreview();
+    });
+
+    function undoPoint() {
+        if (waypoints.length === 0) return;
+        waypoints.pop();
+        refreshMarkers();
+        updatePreview();
+    }
+
+    function clearTrack() {
+        waypoints = [];
+        markers.forEach(m => map.removeLayer(m));
+        markers = [];
+        polyline.setLatLngs([]);
+        document.getElementById('stats').innerText = "Pontos: 0";
+        document.getElementById('distanceStats').innerText = "Extensão: 0.00 km";
+        document.getElementById('exportStatus').innerText = "";
+    }
+
+    function getSmoothedCoords() {
+        if (waypoints.length < 3) return waypoints;
+        const isClosed = document.getElementById('trackType').value === 'circuit';
+        const sharpness = parseFloat(document.getElementById('sharpness').value);
+
+        let pts = [...waypoints];
+        if (isClosed) {
+            pts.push(pts[0]);
+        }
+        const line = turf.lineString(pts);
+        const curved = turf.bezierSpline(line, { resolution: 10000, sharpness: sharpness });
+        return curved.geometry.coordinates;
+    }
+
+    function updatePreview() {
+        document.getElementById('stats').innerText = `Pontos: ${waypoints.length}`;
+        if (waypoints.length >= 2) {
+            const smoothed = getSmoothedCoords();
+            const latLngs = smoothed.map(c => [c[1], c[0]]);
+            polyline.setLatLngs(latLngs);
+
+            const line = turf.lineString(smoothed);
+            const km = turf.length(line, { units: 'kilometers' });
+            document.getElementById('distanceStats').innerText = `Extensão: ${km.toFixed(2)} km`;
+        } else {
+            polyline.setLatLngs([]);
+            document.getElementById('distanceStats').innerText = "Extensão: 0.00 km";
+        }
+    }
+
+    function latLonToMeters(lon, lat, originLon, originLat) {
+        const R = 6378137;
+        const x = (lon - originLon) * (Math.PI / 180) * R * Math.cos(originLat * Math.PI / 180);
+        const z = -(lat - originLat) * (Math.PI / 180) * R;
+        return { x, z };
+    }
+
+    // Busca elevação real em lotes para todos os pontos suavizados
+    async function fetchElevations(coords) {
+        const locations = coords.map(c => ({ latitude: c[1], longitude: c[0] }));
+        const response = await fetch('https://api.open-elevation.com/api/v1/lookup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ locations: locations })
+        });
+        if (!response.ok) throw new Error("API de elevação indisponível");
+        const data = await response.json();
+        const baseElev = data.results[0].elevation;
+        return data.results.map(r => r.elevation - baseElev);
+    }
+
+    async function exportOBJ() {
+        if (waypoints.length < 3) {
+            alert("Marque pelo menos 3 pontos no mapa!");
+            return;
+        }
+
+        const btn = document.getElementById('exportBtn');
+        const statusEl = document.getElementById('exportStatus');
+        const trackType = document.getElementById('trackType').value;
+        const isClosed = trackType === 'circuit';
+        const useElevation = document.getElementById('useElevation').checked;
+
+        btn.disabled = true;
+        const coords = getSmoothedCoords();
+        let elevations = new Array(coords.length).fill(0);
+
+        if (useElevation) {
+            statusEl.innerText = "Consultando elevação real do terreno...";
+            try {
+                elevations = await fetchElevations(coords);
+                statusEl.innerText = "Elevação carregada! Gerando arquivo...";
+            } catch (e) {
+                statusEl.innerText = "Aviso: Falha na API de relevo. Exportando plano (Y=0).";
+            }
+        } else {
+            statusEl.innerText = "Gerando pista plana...";
+        }
+
+        const halfWidth = parseFloat(document.getElementById('trackWidth').value) / 2;
+        const origin = coords[0];
+        const points = coords.map((c, idx) => {
+            const p = latLonToMeters(c[0], c[1], origin[0], origin[1]);
+            return { x: p.x, y: elevations[idx], z: p.z };
+        });
+
+        let objContent = `# Gerado por AC Track Generator (${trackType.toUpperCase()})\n`;
+        objContent += "o 1ROAD_ASPHALT\n";
+        objContent += "vn 0.000 1.000 0.000\n";
+
+        let vertices = [];
+        let uvs = [];
+        let faces = [];
+        let distanceTraveled = 0;
+
+        for (let i = 0; i < points.length; i++) {
+            const curr = points[i];
+            const next = points[(i + 1) % points.length];
+            
+            if (i > 0) {
+                const prev = points[i - 1];
+                distanceTraveled += Math.hypot(curr.x - prev.x, curr.z - prev.z);
+            }
+
+            let dx = next.x - curr.x;
+            let dz = next.z - curr.z;
+            
+            if (i === points.length - 1 && !isClosed) {
+                const prev = points[i - 1];
+                dx = curr.x - prev.x;
+                dz = curr.z - prev.z;
+            }
+
+            const len = Math.hypot(dx, dz) || 1;
+            const nx = -dz / len;
+            const nz = dx / len;
+
+            vertices.push(`v ${(curr.x + nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z + nz * halfWidth).toFixed(3)}`);
+            vertices.push(`v ${(curr.x - nx * halfWidth).toFixed(3)} ${curr.y.toFixed(3)} ${(curr.z - nz * halfWidth).toFixed(3)}`);
+
+            const vCoord = (distanceTraveled / 10).toFixed(3);
+            uvs.push(`vt 0.000 ${vCoord}`);
+            uvs.push(`vt 1.000 ${vCoord}`);
+        }
+
+        const limit = points.length - 1;
+        for (let i = 0; i < limit; i++) {
+            const v1 = i * 2 + 1;
+            const v2 = i * 2 + 2;
+            const v3 = (i + 1) * 2 + 1;
+            const v4 = (i + 1) * 2 + 2;
+
+            faces.push(`f ${v1}/${v1}/1 ${v3}/${v3}/1 ${v2}/${v2}/1`);
+            faces.push(`f ${v2}/${v2}/1 ${v3}/${v3}/1 ${v4}/${v4}/1`);
+        }
+
+        objContent += vertices.join("\n") + "\n";
+        objContent += uvs.join("\n") + "\n";
+        objContent += faces.join("\n") + "\n";
+
+        const blob = new Blob([objContent], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `pista_${trackType}.obj`;
+        link.click();
+
+        btn.disabled = false;
+    }
+</script>
+</body>
+</html>
