@@ -19,14 +19,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .room-badge {
     background: #1e293b;
     border: 1px solid #334155;
     color: #38bdf8;
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 4px 8px;
     border-radius: 4px;
   }
   .grid-controls {
@@ -87,6 +94,8 @@
   button:hover { background: #475569; }
   .btn-primary { background: #e63946; padding: 7px 12px; }
   .btn-primary:hover { background: #d62828; }
+  .btn-link { background: #0284c7; padding: 6px 10px; font-size: 11px; }
+  .btn-link:hover { background: #0369a1; }
   .btn-add { background: #2ec4b6; color: #000; margin-top: 10px; }
   .btn-sort { background: #2563eb; color: #fff; margin-top: 10px; margin-left: 6px; }
   .btn-del { background: #ef4444; }
@@ -97,8 +106,12 @@
 
   <h1>
     <span>CONTROLO SRO / RALLY / HILL CLIMB</span>
-    <span class="room-badge" id="roomLabel">room: sro-live</span>
-    <button class="btn-primary" onclick="saveData()">ATUALIZAR</button>
+    <div class="header-right">
+      <span class="room-badge" id="roomLabel">room: sro-live</span>
+      <button class="btn-link" onclick="openOverlay()">Abrir Overlay (?room=sro-live)</button>
+      <button class="btn-link" onclick="copyOverlayUrl()">Copiar Link Overlay</button>
+      <button class="btn-primary" onclick="saveData()">ATUALIZAR</button>
+    </div>
   </h1>
 
   <div class="grid-controls">
@@ -154,10 +167,48 @@
 
 <script>
   const DEFAULT_ROOM = 'sro-live';
-  const params = new URLSearchParams(window.location.search);
-  const roomId = (params.get('room') || DEFAULT_ROOM).trim();
+
+  function ensureRoomParam() {
+    const url = new URL(window.location.href);
+    const currentRoom = (url.searchParams.get('room') || '').trim();
+    if (!currentRoom) {
+      url.searchParams.set('room', DEFAULT_ROOM);
+      window.history.replaceState({}, '', url.toString());
+      return DEFAULT_ROOM;
+    }
+    return currentRoom;
+  }
+
+  const roomId = ensureRoomParam();
   const STORAGE_KEY = `sro_motorsport_overlay_data_${roomId}`;
   document.getElementById('roomLabel').textContent = `room: ${roomId}`;
+
+  function getOverlayUrl() {
+    const url = new URL(window.location.href);
+    const pathParts = url.pathname.split('/');
+    pathParts[pathParts.length - 1] = 'overlay-twitch.html';
+    url.pathname = pathParts.join('/');
+    url.search = '';
+    url.searchParams.set('room', roomId);
+    return url.toString();
+  }
+
+  function openOverlay() {
+    window.open(getOverlayUrl(), '_blank');
+  }
+
+  function copyOverlayUrl() {
+    const link = getOverlayUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => {
+        alert(`Link copiado:\n${link}`);
+      }).catch(() => {
+        prompt('Copie o link do overlay:', link);
+      });
+    } else {
+      prompt('Copie o link do overlay:', link);
+    }
+  }
 
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
     seriesName: 'SRO GT / RALLY SERIES',
@@ -289,3 +340,4 @@
 </script>
 </body>
 </html>
+
