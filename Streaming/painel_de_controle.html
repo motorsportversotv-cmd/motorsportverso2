@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<title>Controlo SRO — Room sro-live</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px;
+    margin: 0;
+  }
+  h1 {
+    font-size: 15px;
+    border-bottom: 2px solid #e63946;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .room-badge {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #38bdf8;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .grid-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    background: #1e293b;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  input, select {
+    width: 100%;
+    padding: 6px 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #1e293b;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  th, td {
+    padding: 7px 6px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+  }
+  th {
+    background: #0b132b;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  button {
+    cursor: pointer;
+    padding: 5px 8px;
+    border: none;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 12px;
+    background: #334155;
+    color: #fff;
+  }
+  button:hover { background: #475569; }
+  .btn-primary { background: #e63946; padding: 7px 12px; }
+  .btn-primary:hover { background: #d62828; }
+  .btn-add { background: #2ec4b6; color: #000; margin-top: 10px; }
+  .btn-sort { background: #2563eb; color: #fff; margin-top: 10px; margin-left: 6px; }
+  .btn-del { background: #ef4444; }
+  .actions-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+
+  <h1>
+    <span>CONTROLO SRO / RALLY / HILL CLIMB</span>
+    <span class="room-badge" id="roomLabel">room: sro-live</span>
+    <button class="btn-primary" onclick="saveData()">ATUALIZAR</button>
+  </h1>
+
+  <div class="grid-controls">
+    <div>
+      <label>Campeonato / Evento</label>
+      <input type="text" id="seriesName" oninput="saveData()">
+    </div>
+    <div>
+      <label>Modalidade</label>
+      <select id="mode" onchange="changeMode()">
+        <option value="CIRCUIT">Circuito (Voltas / Gap)</option>
+        <option value="RALLY">Rally / Hill Climb (Tempo)</option>
+      </select>
+    </div>
+    <div>
+      <label>Bandeira / Estado</label>
+      <select id="flag" onchange="saveData()">
+        <option value="GREEN">Verde / Stage Live</option>
+        <option value="YELLOW">Amarela (Yellow)</option>
+        <option value="FCY">FCY / Slow Zone</option>
+        <option value="RED">Vermelha (Red Flag)</option>
+      </select>
+    </div>
+    <div>
+      <label>Relógio / Sessão</label>
+      <input type="text" id="clockText" oninput="saveData()">
+    </div>
+    <div>
+      <label>Volta ou Especial</label>
+      <input type="text" id="counterText" oninput="saveData()">
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Pos</th>
+        <th>Nº</th>
+        <th>Piloto</th>
+        <th>Classe</th>
+        <th id="timingHeader">Gap / Tempo</th>
+        <th>Roxa</th>
+        <th>Ordem / Remover</th>
+      </tr>
+    </thead>
+    <tbody id="driversTable"></tbody>
+  </table>
+
+  <div class="actions-row">
+    <button class="btn-add" onclick="addDriver()">+ Adicionar Piloto</button>
+    <button class="btn-sort" onclick="sortByTime()">⇅ Ordenar por Tempo</button>
+  </div>
+
+<script>
+  const DEFAULT_ROOM = 'sro-live';
+  const params = new URLSearchParams(window.location.search);
+  const roomId = (params.get('room') || DEFAULT_ROOM).trim();
+  const STORAGE_KEY = `sro_motorsport_overlay_data_${roomId}`;
+  document.getElementById('roomLabel').textContent = `room: ${roomId}`;
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    seriesName: 'SRO GT / RALLY SERIES',
+    mode: 'CIRCUIT',
+    flag: 'GREEN',
+    clockText: '12:05',
+    counterText: 'LAP 14 / 25',
+    drivers: [
+      { num: '32', name: 'VANTHOOR', cat: 'PRO', gap: 'INTERVAL', fastest: false },
+      { num: '46', name: 'ROSSI', cat: 'GOLD', gap: '+0.842', fastest: true },
+      { num: '88', name: 'MARCIELLO', cat: 'PRO', gap: '+1.410', fastest: false },
+      { num: '51', name: 'ROVERA', cat: 'SILVER', gap: '+3.115', fastest: false },
+      { num: '99', name: 'AKA', cat: 'AM', gap: '+5.890', fastest: false },
+      { num: '77', name: 'ROBL', cat: 'PRO', gap: '+9.204', fastest: false }
+    ]
+  };
+
+  function renderTable() {
+    document.getElementById('seriesName').value = state.seriesName;
+    document.getElementById('mode').value = state.mode;
+    document.getElementById('flag').value = state.flag;
+    document.getElementById('clockText').value = state.clockText;
+    document.getElementById('counterText').value = state.counterText;
+    document.getElementById('timingHeader').textContent = state.mode === 'RALLY' ? 'Tempo / Diff' : 'Gap / Tempo';
+
+    const tbody = document.getElementById('driversTable');
+    tbody.innerHTML = '';
+
+    state.drivers.forEach((drv, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${i + 1}º</strong></td>
+        <td><input type="text" value="${drv.num}" onchange="updateField(${i}, 'num', this.value)"></td>
+        <td><input type="text" value="${drv.name}" onchange="updateField(${i}, 'name', this.value)"></td>
+        <td>
+          <select onchange="updateField(${i}, 'cat', this.value)">
+            <option value="PRO" ${drv.cat === 'PRO' ? 'selected' : ''}>PRO / WRC</option>
+            <option value="GOLD" ${drv.cat === 'GOLD' ? 'selected' : ''}>GOLD</option>
+            <option value="SILVER" ${drv.cat === 'SILVER' ? 'selected' : ''}>SILVER</option>
+            <option value="AM" ${drv.cat === 'AM' ? 'selected' : ''}>AM</option>
+          </select>
+        </td>
+        <td><input type="text" value="${drv.gap}" onchange="updateField(${i}, 'gap', this.value)"></td>
+        <td style="text-align:center;">
+          <input type="checkbox" style="width:auto;" ${drv.fastest ? 'checked' : ''} onchange="setFastest(${i}, this.checked)">
+        </td>
+        <td>
+          <button onclick="moveDriver(${i}, -1)">▲</button>
+          <button onclick="moveDriver(${i}, 1)">▼</button>
+          <button class="btn-del" onclick="removeDriver(${i})">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function changeMode() {
+    const mode = document.getElementById('mode').value;
+    if (mode === 'RALLY') {
+      document.getElementById('counterText').value = 'SS1 - HILL CLIMB';
+      document.getElementById('timingHeader').textContent = 'Tempo / Diff';
+    } else {
+      document.getElementById('counterText').value = 'LAP 1 / 25';
+      document.getElementById('timingHeader').textContent = 'Gap / Tempo';
+    }
+    saveData();
+  }
+
+  function updateField(index, field, value) {
+    state.drivers[index][field] = value;
+    saveData();
+  }
+
+  function setFastest(index, checked) {
+    state.drivers.forEach((d, i) => d.fastest = (i === index ? checked : false));
+    renderTable();
+    saveData();
+  }
+
+  function moveDriver(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= state.drivers.length) return;
+    const temp = state.drivers[index];
+    state.drivers[index] = state.drivers[target];
+    state.drivers[target] = temp;
+    renderTable();
+    saveData();
+  }
+
+  function addDriver() {
+    state.drivers.push({ num: '00', name: 'NOVO PILOTO', cat: 'PRO', gap: '+10.000', fastest: false });
+    renderTable();
+    saveData();
+  }
+
+  function removeDriver(index) {
+    state.drivers.splice(index, 1);
+    renderTable();
+    saveData();
+  }
+
+  function parseTimeToSeconds(str) {
+    const clean = String(str || '').replace('+', '').trim();
+    if (clean.includes(':')) {
+      const parts = clean.split(':');
+      return (parseFloat(parts[0]) * 60) + parseFloat(parts[1]);
+    }
+    const val = parseFloat(clean);
+    return isNaN(val) ? 999999 : val;
+  }
+
+  function sortByTime() {
+    state.drivers.sort((a, b) => parseTimeToSeconds(a.gap) - parseTimeToSeconds(b.gap));
+    renderTable();
+    saveData();
+  }
+
+  function saveData() {
+    state.seriesName = document.getElementById('seriesName').value;
+    state.mode = document.getElementById('mode').value;
+    state.flag = document.getElementById('flag').value;
+    state.clockText = document.getElementById('clockText').value;
+    state.counterText = document.getElementById('counterText').value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  renderTable();
+  saveData();
+</script>
+</body>
+</html>
