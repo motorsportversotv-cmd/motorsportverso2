@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimRally Launcher — Abrir Jogos (AC / AC Rally / EA WRC)</title>
+  <style>
+    :root {
+      --bg-dark: #121212;
+      --bg-panel: #1a1a1a;
+      --bg-elevated: #242424;
+      --bg-input: #141414;
+      --border: #2e2e2e;
+      --text-main: #f1f1f1;
+      --text-muted: #9a9a9a;
+      --accent-orange: #ff6600;
+      --accent-red: #e10600;
+      --accent-cyan: #00a8ff;
+      --accent-green: #00d26a;
+      --font-mono: 'Consolas', 'Fira Code', 'JetBrains Mono', monospace;
+      --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.8px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-green);
+      background: #101914;
+      border: 1px solid #1e3a29;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+
+    .game-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .game-card:hover {
+      border-color: var(--accent-orange);
+      transform: translateY(-1px);
+    }
+
+    .game-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent-cyan);
+    }
+
+    .game-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .game-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn:hover { border-color: var(--accent-orange); }
+
+    .btn-play {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-play:hover { filter: brightness(1.1); }
+
+    .btn-cyan {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #06131c;
+    }
+
+    .side-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-self: start;
+    }
+
+    .side-panel h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent-orange);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      width: 100%;
+    }
+
+    .note {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 10px 12px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">LAUNCHER</span>
+    <h1>SimRally Launcher — Abrir Jogos</h1>
+  </div>
+  <div class="status-pill" id="statusBar">Pronto para iniciar jogos</div>
+</header>
+
+<div class="container">
+  <section class="games-grid" id="gamesGrid"></section>
+
+  <aside class="side-panel">
+    <h2>Configurar / Adicionar Jogo</h2>
+
+    <div class="field">
+      <label>Nome do Jogo</label>
+      <input type="text" id="gameName" placeholder="Ex.: Assetto Corsa Rally" />
+    </div>
+
+    <div class="field">
+      <label>Steam AppID (para abrir via steam://)</label>
+      <input type="text" id="steamAppId" placeholder="Ex.: 244210 (AC) ou 1849250 (WRC)" />
+    </div>
+
+    <div class="field">
+      <label>Caminho do .EXE local (para gerar .BAT)</label>
+      <input type="text" id="exePath" placeholder="C:\Jogos\WRC\WRC.exe" />
+    </div>
+
+    <div class="field">
+      <label>Argumentos de linha de comando (opcional)</label>
+      <input type="text" id="launchArgs" placeholder="Ex.: -dx11 ou vazio" />
+    </div>
+
+    <button class="btn btn-cyan" onclick="addOrUpdateGame()">Salvar na Lista</button>
+
+    <div class="note">
+      <strong>Como funciona no navegador:</strong><br />
+      • <strong>Abrir (Steam):</strong> usa <code>steam://rungameid/AppID</code> para abrir direto pelo Steam.<br />
+      • <strong>Gerar .BAT (.EXE):</strong> cria um script <code>.bat</code> para abrir o executável local fora da Steam.
+    </div>
+  </aside>
+</div>
+
+<script>
+  const STORAGE_KEY = 'simrally_launcher_games_v1';
+
+  const DEFAULT_GAMES = [
+    {
+      id: 'ac',
+      name: 'Assetto Corsa',
+      tag: 'Kunos / CSP',
+      steamAppId: '244210',
+      exePath: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\assettocorsa\\AssettoCorsa.exe',
+      args: ''
+    },
+    {
+      id: 'ac_rally',
+      name: 'Assetto Corsa Rally',
+      tag: 'Rally / Sim',
+      steamAppId: '',
+      exePath: 'C:\\Games\\AssettoCorsaRally\\ACRally.exe',
+      args: ''
+    },
+    {
+      id: 'ea_wrc',
+      name: 'EA SPORTS WRC',
+      tag: 'Codemasters / UE4',
+      steamAppId: '1849250',
+      exePath: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\EA SPORTS WRC\\WRC.exe',
+      args: ''
+    }
+  ];
+
+  let games = loadGames();
+
+  function loadGames() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(saved) && saved.length ? saved : DEFAULT_GAMES;
+    } catch {
+      return DEFAULT_GAMES;
+    }
+  }
+
+  function saveGames() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+  }
+
+  function setStatus(msg) {
+    document.getElementById('statusBar').textContent = msg;
+  }
+
+  function launchSteamGame(game) {
+    if (!game.steamAppId) {
+      setStatus(`Sem Steam AppID em "${game.name}" — use "Gerar .BAT".`);
+      return;
+    }
+    const url = `steam://rungameid/${encodeURIComponent(game.steamAppId.trim())}`;
+    setStatus(`Iniciando ${game.name} via Steam...`);
+    window.location.href = url;
+  }
+
+  function generateBatForGame(game) {
+    const safeName = game.name.toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+    const exe = (game.exePath || '').trim() || 'C:\\Caminho\\Do\\Jogo.exe';
+    const args = (game.args || '').trim();
+    const batContent = [
+      '@echo off',
+      `echo Iniciando ${game.name}...`,
+      `start "" "${exe}" ${args}`.trim(),
+      'exit'
+    ].join('\r\n');
+
+    const blob = new Blob([batContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `abrir_${safeName}.bat`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus(`Arquivo abrir_${safeName}.bat gerado.`);
+  }
+
+  function removeGame(id) {
+    games = games.filter(g => g.id !== id);
+    if (!games.length) games = [...DEFAULT_GAMES];
+    saveGames();
+    renderGames();
+    setStatus('Jogo removido da lista.');
+  }
+
+  function addOrUpdateGame() {
+    const name = document.getElementById('gameName').value.trim();
+    const steamAppId = document.getElementById('steamAppId').value.trim();
+    const exePath = document.getElementById('exePath').value.trim();
+    const args = document.getElementById('launchArgs').value.trim();
+
+    if (!name) {
+      setStatus('Digite o nome do jogo antes de salvar.');
+      return;
+    }
+
+    const existingIndex = games.findIndex(g => g.name.toLowerCase() === name.toLowerCase());
+    const entry = {
+      id: existingIndex >= 0 ? games[existingIndex].id : 'game_' + Date.now(),
+      name,
+      tag: steamAppId ? `Steam ID ${steamAppId}` : 'Executável Local',
+      steamAppId,
+      exePath,
+      args
+    };
+
+    if (existingIndex >= 0) {
+      games[existingIndex] = entry;
+      setStatus(`"${name}" atualizado.`);
+    } else {
+      games.push(entry);
+      setStatus(`"${name}" adicionado ao launcher.`);
+    }
+
+    saveGames();
+    renderGames();
+  }
+
+  function fillForm(game) {
+    document.getElementById('gameName').value = game.name;
+    document.getElementById('steamAppId').value = game.steamAppId || '';
+    document.getElementById('exePath').value = game.exePath || '';
+    document.getElementById('launchArgs').value = game.args || '';
+  }
+
+  function renderGames() {
+    const grid = document.getElementById('gamesGrid');
+    grid.innerHTML = '';
+
+    games.forEach(game => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+
+      const infoDiv = document.createElement('div');
+      infoDiv.innerHTML = `
+        <div class="game-tag">${escapeHtml(game.tag || 'Jogo')}</div>
+        <div class="game-title">${escapeHtml(game.name)}</div>
+        <div class="game-meta">Steam ID: ${escapeHtml(game.steamAppId || '—')}<br>EXE: ${escapeHtml(game.exePath || 'Não definido')}</div>
+      `;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'card-actions';
+
+      const playBtn = document.createElement('button');
+      playBtn.className = 'btn btn-play';
+      playBtn.textContent = 'Abrir Jogo';
+      playBtn.onclick = () => launchSteamGame(game);
+
+      const batBtn = document.createElement('button');
+      batBtn.className = 'btn';
+      batBtn.textContent = '.BAT';
+      batBtn.title = 'Baixar script .BAT para abrir o .EXE local';
+      batBtn.onclick = () => generateBatForGame(game);
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'btn';
+      editBtn.textContent = 'Editar';
+      editBtn.onclick = () => fillForm(game);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn';
+      delBtn.textContent = '×';
+      delBtn.title = 'Remover';
+      delBtn.onclick = () => removeGame(game.id);
+
+      actionsDiv.append(playBtn, batBtn, editBtn, delBtn);
+      card.append(infoDiv, actionsDiv);
+      grid.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
+  renderGames();
+</script>
+</body>
+</html>
