@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SimRally Web Player — Emulador & Jogos Direto na Página</title>
+  <title>SimRally & AC Studio — Central de Jogos</title>
   <style>
     :root {
       --bg-dark: #121212;
@@ -33,7 +33,6 @@
       overflow: hidden;
     }
 
-    /* TOPBAR */
     header {
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
@@ -93,21 +92,17 @@
       background: var(--accent-green);
       border-color: var(--accent-green);
       color: #05160c;
+      font-size: 13px;
       font-weight: 800;
+      padding: 10px 18px;
+      letter-spacing: 0.4px;
     }
 
     .btn-play:hover { filter: brightness(1.08); }
 
-    .btn-primary {
-      background: var(--accent-orange);
-      border-color: var(--accent-orange);
-      color: #fff;
-    }
-
-    /* WORKSPACE */
     .workspace {
       display: grid;
-      grid-template-columns: 310px 1fr 310px;
+      grid-template-columns: 330px 1fr 300px;
       flex: 1;
       overflow: hidden;
     }
@@ -137,18 +132,129 @@
     }
 
     .panel-body {
-      padding: 14px;
+      padding: 12px;
       overflow-y: auto;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+    }
+
+    .game-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .game-item:hover { border-color: #4a4a4a; }
+
+    .game-item.active {
+      border-color: var(--accent-orange);
+      background: #282019;
+    }
+
+    .game-item .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .game-item .name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #141414;
+      color: var(--accent-cyan);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge-tag.rally { color: var(--accent-orange); }
+    .badge-tag.retro { color: var(--accent-green); }
+
+    .game-item .sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .center-stage {
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .hero-card {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top right, #281810 0%, #121212 65%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-line {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .hero-info h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .hero-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .viewport-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px 22px;
+      gap: 14px;
+    }
+
+    #emulatorContainer {
+      width: 100%;
+      min-height: 360px;
+      flex: 1;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: none;
+      overflow: hidden;
     }
 
     .field-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .field-group label {
@@ -169,88 +275,10 @@
       width: 100%;
     }
 
-    .section-divider {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-orange);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 4px;
-      margin-top: 4px;
-      text-transform: uppercase;
-    }
-
-    .preset-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .preset-card:hover, .preset-card.active {
-      border-color: var(--accent-orange);
-      background: #271f1a;
-    }
-
-    .preset-card .title {
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .preset-card .meta {
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--accent-cyan);
-      margin-top: 3px;
-    }
-
-    /* ÁREA CENTRAL: TELA DO EMULADOR */
-    .viewport-area {
-      background: #0b0b0b;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .screen-wrapper {
-      flex: 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, #1b1512 0%, #090909 75%);
-      overflow: hidden;
-    }
-
-    #gameScreen {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .placeholder-box {
-      text-align: center;
-      max-width: 460px;
-      padding: 24px;
-      border: 1px dashed #353535;
-      border-radius: 10px;
-      background: rgba(20, 20, 20, 0.85);
-    }
-
-    .placeholder-box h2 {
-      font-size: 18px;
-      margin-bottom: 8px;
-      color: var(--text-main);
-    }
-
-    .placeholder-box p {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 16px;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .console-bar {
@@ -265,26 +293,45 @@
       align-items: center;
     }
 
-    .key-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      padding: 6px 8px;
-      background: var(--bg-elevated);
-      border-radius: 4px;
-      border: 1px solid var(--border);
+    .section-divider {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-orange);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-top: 4px;
+      text-transform: uppercase;
     }
 
-    .key-cap {
+    .stat-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    .stat-card .title {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-card .num {
+      font-size: 14px;
+      font-weight: 800;
       font-family: var(--font-mono);
-      color: var(--accent-orange);
-      font-weight: 700;
+      margin-top: 3px;
     }
 
     @media (max-width: 1024px) {
       .workspace { grid-template-columns: 1fr; overflow-y: auto; }
       body { height: auto; overflow: auto; }
-      .screen-wrapper { min-height: 420px; }
     }
   </style>
 </head>
@@ -292,233 +339,306 @@
 
 <header>
   <div class="brand">
-    <span class="brand-badge">WEB ARCADE</span>
-    <h1>SimRally Web Player — Jogar Direto na Página</h1>
+    <span class="brand-badge">SIMRALLY</span>
+    <h1>SimRally & AC Studio — Central de Jogos</h1>
   </div>
 
   <div class="actions">
-    <button class="btn" onclick="toggleFullscreen()">Tela Cheia</button>
-    <button class="btn" onclick="stopAndReset()">Reiniciar Tela</button>
-    <button class="btn btn-play" onclick="bootGameInPage()">▶ INICIAR JOGO NA TELA</button>
+    <button class="btn" onclick="createNewGame()">+ Novo Jogo</button>
+    <button class="btn" onclick="deleteSelectedGame()">Remover</button>
   </div>
 </header>
 
 <div class="workspace">
-  <!-- ESQUERDA: SELEÇÃO DE JOGO / ROM -->
   <aside class="panel">
     <div class="panel-header">
-      <span>Cartucho / ROM & Núcleo</span>
-      <span style="color: var(--accent-orange);">WASM</span>
+      <span>Jogos</span>
+      <span id="gameCount" style="color: var(--accent-orange);">0 JOGOS</span>
     </div>
-
-    <div class="panel-body">
-      <div class="field-group">
-        <label>1. Carregar Arquivo do Jogo (ROM / ZIP / ISO)</label>
-        <input type="file" id="romFileInput" accept=".zip,.nes,.sfc,.smc,.gba,.gbc,.gb,.md,.gen,.bin,.cue,.chd,.n64,.z64,.iso,.pbp,.sms,.gg" onchange="handleRomUpload(event)" />
-      </div>
-
-      <div class="field-group">
-        <label>2. Sistema / Núcleo Emulador</label>
-        <select id="coreSelect">
-          <option value="psx">PlayStation 1 (Colin McRae Rally / V-Rally / GT2)</option>
-          <option value="snes">Super Nintendo (Top Gear / Power Drive)</option>
-          <option value="gba">Game Boy Advance (Colin McRae Rally 2.0 / V-Rally 3)</option>
-          <option value="segaMD">Mega Drive / Genesis (OutRun / Super Hang-On)</option>
-          <option value="n64">Nintendo 64 (Top Gear Rally / WRC)</option>
-          <option value="arcade">Arcade / MAME (Sega Rally / Neo Drift Out)</option>
-          <option value="nes">NES (RC Pro-Am / Rad Racer)</option>
-          <option value="dos">MS-DOS (Network Q RAC Rally / Stunts)</option>
-        </select>
-      </div>
-
-      <div class="field-group">
-        <label>Ou URL Direta da ROM (.zip / .sfc / .gba)</label>
-        <input type="text" id="romUrlInput" placeholder="https://seu-servidor/jogo_rally.zip" />
-      </div>
-
-      <div class="section-divider">Perfis Rápidos de Rally Retrô</div>
-
-      <div class="preset-card active" onclick="selectPreset(this, 'psx', 'PS1 — Colin McRae Rally / GT2')">
-        <div class="title">PS1 — Colin McRae Rally / Gran Turismo 2</div>
-        <div class="meta">Core: psx | .bin / .cue / .chd / .pbp</div>
-      </div>
-
-      <div class="preset-card" onclick="selectPreset(this, 'gba', 'GBA — V-Rally 3 / Colin McRae 2.0')">
-        <div class="title">GBA — V-Rally 3 / Colin McRae 2.0</div>
-        <div class="meta">Core: gba | .gba / .zip</div>
-      </div>
-
-      <div class="preset-card" onclick="selectPreset(this, 'snes', 'SNES — Top Gear / Power Drive')">
-        <div class="title">SNES — Top Gear / Power Drive</div>
-        <div class="meta">Core: snes | .sfc / .smc / .zip</div>
-      </div>
-
-      <div class="preset-card" onclick="selectPreset(this, 'arcade', 'Arcade — Neo Drift Out / Sega Rally')">
-        <div class="title">Arcade — Neo Drift Out / Sega Rally</div>
-        <div class="meta">Core: arcade | .zip</div>
-      </div>
-    </div>
+    <div class="panel-body" id="gameList"></div>
   </aside>
 
-  <!-- CENTRO: TELA DO JOGO EMBUTIDA -->
-  <main class="viewport-area">
-    <div class="screen-wrapper" id="screenWrapper">
-      <div id="gameScreen">
-        <div class="placeholder-box">
-          <h2 id="selectedTitle">Pronto para Carregar Jogo na Página</h2>
-          <p>
-            Selecione o arquivo do jogo (ROM/ISO/ZIP) no painel à esquerda ou informe a URL direta e clique em <strong>▶ INICIAR JOGO NA TELA</strong> para rodar o emulador aqui dentro.
-          </p>
-          <button class="btn btn-play" onclick="bootGameInPage()">▶ INICIAR JOGO NA TELA</button>
+  <main class="center-stage">
+    <div class="hero-card">
+      <div class="hero-info">
+        <div class="hero-meta-line">
+          <span class="badge-tag rally" id="heroCategory">RALLY SIM</span>
+          <span class="badge-tag" id="heroEngine">STEAM</span>
+        </div>
+        <h2 id="heroTitle">Assetto Corsa Rally</h2>
+        <p id="heroTarget">steam://rungameid/3917090</p>
+      </div>
+
+      <button class="btn btn-play" id="mainLaunchBtn" onclick="launchSelectedGame()">▶ ABRIR JOGO</button>
+    </div>
+
+    <div class="viewport-box">
+      <div id="emulatorContainer"></div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label>Nome do Jogo</label>
+          <input type="text" id="cfgName" oninput="updateCurrentGame()" />
+        </div>
+        <div class="field-group">
+          <label>Tipo</label>
+          <select id="cfgType" onchange="updateCurrentGame()">
+            <option value="STEAM">Steam (steam://rungameid/)</option>
+            <option value="WEB_ROM">Na Página (ROM / ZIP / ISO)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group" id="steamBox">
+        <label>Steam AppID</label>
+        <input type="text" id="cfgSteamId" placeholder="Ex: 244210" oninput="updateCurrentGame()" />
+      </div>
+
+      <div id="webRomBox" style="display:none;">
+        <div class="grid-2">
+          <div class="field-group">
+            <label>Arquivo ROM / ZIP / ISO</label>
+            <input type="file" id="romFileInput" onchange="handleRomUpload(event)" />
+          </div>
+          <div class="field-group">
+            <label>Núcleo</label>
+            <select id="cfgCore" onchange="updateCurrentGame()">
+              <option value="psx">PS1</option>
+              <option value="gba">GBA</option>
+              <option value="snes">SNES</option>
+              <option value="arcade">Arcade</option>
+              <option value="nes">NES</option>
+              <option value="n64">N64</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="console-bar">
-      <span id="consoleStatus">[AGUARDANDO] Carregue uma ROM local ou URL para iniciar o player WebAssembly.</span>
-      <span id="coreBadge">CORE: PSX</span>
+      <span id="consoleStatus">[PRONTO] Escolha um jogo e clique em ▶ ABRIR JOGO.</span>
+      <span id="lastPlayedLabel">Último acesso: —</span>
     </div>
   </main>
 
-  <!-- DIREITA: CONTROLES & TELEMETRIA -->
   <aside class="panel">
     <div class="panel-header">
-      <span>Controles & Volante / Teclado</span>
-      <span>P1</span>
+      <span>Resumo</span>
+      <span>LIVE</span>
     </div>
-
     <div class="panel-body">
-      <div class="section-divider">Mapeamento Padrão</div>
-      <div class="key-row"><span>Direção / Setas</span><span class="key-cap">↑ ↓ ← →</span></div>
-      <div class="key-row"><span>Acelerar / Botão A</span><span class="key-cap">X / Z</span></div>
-      <div class="key-row"><span>Freio / Botão B</span><span class="key-cap">Z / A</span></div>
-      <div class="key-row"><span>Marcha / Ombros</span><span class="key-cap">Q / W</span></div>
-      <div class="key-row"><span>Start / Pause</span><span class="key-cap">ENTER</span></div>
-      <div class="key-row"><span>Select / Câmera</span><span class="key-cap">SHIFT</span></div>
-
-      <div class="section-divider">Observação Técnica</div>
-      <p style="font-size: 11.5px; color: var(--text-muted); line-height: 1.5;">
-        • Suporta controles USB / Xbox / PlayStation automaticamente via Gamepad API do navegador.<br><br>
-        • Para jogos de PS1 (<code>.bin/.cue</code> ou <code>.chd</code>), clique no ícone de engrenagem dentro da tela do emulador caso precise anexar o arquivo <code>scph1001.bin</code> de BIOS.
-      </p>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="title">Aberturas</div>
+          <div class="num" id="statLaunches">0x</div>
+        </div>
+        <div class="stat-card">
+          <div class="title">Modo</div>
+          <div class="num" id="statType">STEAM</div>
+        </div>
+      </div>
     </div>
   </aside>
 </div>
 
 <script>
+  const STORAGE_KEY = 'simrally_clean_launcher_v1';
+
+  const DEFAULT_GAMES = [
+    { id: 'ac_rally', name: 'Assetto Corsa Rally', category: 'RALLY SIM', engine: 'KUNOS', type: 'STEAM', steamId: '3917090', launches: 0, lastPlayed: '—' },
+    { id: 'ac', name: 'Assetto Corsa', category: 'CIRCUITO / RALLY', engine: 'KUNOS', type: 'STEAM', steamId: '244210', launches: 0, lastPlayed: '—' },
+    { id: 'ac_evo', name: 'Assetto Corsa EVO', category: 'SIMRACING', engine: 'KUNOS', type: 'STEAM', steamId: '3058630', launches: 0, lastPlayed: '—' },
+    { id: 'acc', name: 'Assetto Corsa Competizione', category: 'GT3 / GT4', engine: 'UE4', type: 'STEAM', steamId: '805550', launches: 0, lastPlayed: '—' },
+    { id: 'ea_wrc', name: 'EA SPORTS WRC', category: 'WRC / RALLY', engine: 'UE4', type: 'STEAM', steamId: '1849250', launches: 0, lastPlayed: '—' },
+    { id: 'dr2', name: 'DiRT Rally 2.0', category: 'RALLY / RX', engine: 'EGO', type: 'STEAM', steamId: '690790', launches: 0, lastPlayed: '—' },
+    { id: 'beamng', name: 'BeamNG.drive', category: 'OFF-ROAD / SIM', engine: 'TORQUE3D', type: 'STEAM', steamId: '284160', launches: 0, lastPlayed: '—' },
+    { id: 'ams2', name: 'Automobilista 2', category: 'STOCK CAR / GT', engine: 'MADNESS', type: 'STEAM', steamId: '1066890', launches: 0, lastPlayed: '—' },
+    { id: 'retro_web', name: 'Jogo na Página (ROM / ISO)', category: 'WEB PLAYER', engine: 'WASM', type: 'WEB_ROM', steamId: '', core: 'psx', launches: 0, lastPlayed: '—' }
+  ];
+
+  let games = loadGames();
+  let selectedId = games[0].id;
   let uploadedBlobUrl = null;
   let uploadedFileName = '';
+
+  function loadGames() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(raw) && raw.length ? raw : [...DEFAULT_GAMES];
+    } catch {
+      return [...DEFAULT_GAMES];
+    }
+  }
+
+  function saveGames() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+  }
+
+  function getSelectedGame() {
+    return games.find(g => g.id === selectedId) || games[0];
+  }
 
   function setStatus(msg) {
     document.getElementById('consoleStatus').textContent = msg;
   }
 
-  function selectPreset(el, core, label) {
-    document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('coreSelect').value = core;
-    document.getElementById('coreBadge').textContent = `CORE: ${core.toUpperCase()}`;
-    if (!uploadedFileName) {
-      document.getElementById('selectedTitle').textContent = label;
+  function renderAll() {
+    const list = document.getElementById('gameList');
+    list.innerHTML = '';
+    document.getElementById('gameCount').textContent = `${games.length} JOGOS`;
+
+    games.forEach(g => {
+      const div = document.createElement('div');
+      div.className = 'game-item' + (g.id === selectedId ? ' active' : '');
+      div.onclick = () => {
+        selectedId = g.id;
+        document.getElementById('emulatorContainer').style.display = 'none';
+        renderAll();
+      };
+
+      const badgeClass = g.type === 'WEB_ROM' ? 'retro' : 'rally';
+      const subText = g.type === 'STEAM'
+        ? `steam://rungameid/${g.steamId || '?'}`
+        : (uploadedFileName || 'Roda direto nesta página');
+
+      div.innerHTML = `
+        <div class="top">
+          <span class="name">${escapeHtml(g.name)}</span>
+          <span class="badge-tag ${badgeClass}">${escapeHtml(g.category || g.type)}</span>
+        </div>
+        <div class="sub">${escapeHtml(subText)}</div>
+      `;
+      list.appendChild(div);
+    });
+
+    const cur = getSelectedGame();
+    if (!cur) return;
+
+    document.getElementById('heroTitle').textContent = cur.name;
+    document.getElementById('heroCategory').textContent = cur.category || cur.type;
+    document.getElementById('heroEngine').textContent = cur.engine || cur.type;
+    document.getElementById('heroTarget').textContent = cur.type === 'STEAM'
+      ? `steam://rungameid/${cur.steamId || '(sem AppID)'}`
+      : (uploadedFileName ? `ROM: ${uploadedFileName}` : 'Selecione um arquivo de ROM abaixo');
+
+    document.getElementById('cfgName').value = cur.name;
+    document.getElementById('cfgType').value = cur.type;
+    document.getElementById('cfgSteamId').value = cur.steamId || '';
+    if (cur.core) document.getElementById('cfgCore').value = cur.core;
+
+    document.getElementById('steamBox').style.display = cur.type === 'STEAM' ? 'block' : 'none';
+    document.getElementById('webRomBox').style.display = cur.type === 'WEB_ROM' ? 'block' : 'none';
+    document.getElementById('mainLaunchBtn').textContent = cur.type === 'WEB_ROM' ? '▶ INICIAR NA PÁGINA' : '▶ ABRIR JOGO';
+
+    document.getElementById('statLaunches').textContent = `${cur.launches || 0}x`;
+    document.getElementById('statType').textContent = cur.type;
+    document.getElementById('lastPlayedLabel').textContent = `Último acesso: ${cur.lastPlayed || '—'}`;
+  }
+
+  function updateCurrentGame() {
+    const cur = getSelectedGame();
+    if (!cur) return;
+    cur.name = document.getElementById('cfgName').value;
+    cur.type = document.getElementById('cfgType').value;
+    cur.steamId = document.getElementById('cfgSteamId').value.trim();
+    cur.core = document.getElementById('cfgCore').value;
+    saveGames();
+    renderAll();
+  }
+
+  function registerLaunch(game) {
+    game.launches = (game.launches || 0) + 1;
+    game.lastPlayed = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    saveGames();
+    renderAll();
+  }
+
+  function launchSelectedGame() {
+    const cur = getSelectedGame();
+    if (!cur) return;
+
+    if (cur.type === 'STEAM') {
+      if (!cur.steamId) {
+        setStatus('[ERRO] Informe o Steam AppID do jogo.');
+        return;
+      }
+      registerLaunch(cur);
+      setStatus(`[ABRINDO] ${cur.name} via Steam...`);
+      window.location.href = `steam://rungameid/${encodeURIComponent(cur.steamId)}`;
+    } else {
+      if (!uploadedBlobUrl) {
+        setStatus('[ERRO] Escolha primeiro um arquivo de ROM / ZIP / ISO.');
+        return;
+      }
+      registerLaunch(cur);
+      const core = document.getElementById('cfgCore').value || 'psx';
+      const container = document.getElementById('emulatorContainer');
+      container.style.display = 'block';
+      container.innerHTML = '<div id="ejs-player" style="width:100%;height:380px;"></div>';
+
+      const oldScript = document.getElementById('ejs-loader-script');
+      if (oldScript) oldScript.remove();
+
+      window.EJS_player = '#ejs-player';
+      window.EJS_core = core;
+      window.EJS_gameName = uploadedFileName;
+      window.EJS_gameUrl = uploadedBlobUrl;
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
+      window.EJS_color = '#ff6600';
+
+      const script = document.createElement('script');
+      script.id = 'ejs-loader-script';
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+      setStatus(`[RODANDO NA PÁGINA] ${uploadedFileName} (${core.toUpperCase()})`);
     }
-    setStatus(`[PERFIL] Sistema alterado para ${core.toUpperCase()}. Selecione o arquivo da ROM para iniciar.`);
   }
 
   function handleRomUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
-
-    if (uploadedBlobUrl) {
-      URL.revokeObjectURL(uploadedBlobUrl);
-    }
-
+    if (uploadedBlobUrl) URL.revokeObjectURL(uploadedBlobUrl);
     uploadedBlobUrl = URL.createObjectURL(file);
     uploadedFileName = file.name;
+    setStatus(`[PRONTO] "${file.name}" carregado.`);
+    renderAll();
+  }
 
-    // Auto-detecção básica pela extensão
-    const ext = file.name.split('.').pop().toLowerCase();
-    const extMap = {
-      nes: 'nes',
-      sfc: 'snes',
-      smc: 'snes',
-      gba: 'gba',
-      gbc: 'gb',
-      gb: 'gb',
-      md: 'segaMD',
-      gen: 'segaMD',
-      n64: 'n64',
-      z64: 'n64',
-      cue: 'psx',
-      bin: 'psx',
-      chd: 'psx',
-      pbp: 'psx',
-      iso: 'psx'
+  function createNewGame() {
+    const g = {
+      id: 'game_' + Date.now(),
+      name: 'Novo Jogo',
+      category: 'SIMRACING',
+      engine: 'STEAM',
+      type: 'STEAM',
+      steamId: '',
+      launches: 0,
+      lastPlayed: '—'
     };
-
-    if (extMap[ext]) {
-      document.getElementById('coreSelect').value = extMap[ext];
-      document.getElementById('coreBadge').textContent = `CORE: ${extMap[ext].toUpperCase()}`;
-    }
-
-    const titleEl = document.getElementById('selectedTitle');
-    if (titleEl) titleEl.textContent = `Cartucho pronto: ${file.name}`;
-    setStatus(`[CARREGADO] "${file.name}" pronto. Clique em ▶ INICIAR JOGO NA TELA.`);
+    games.unshift(g);
+    selectedId = g.id;
+    saveGames();
+    renderAll();
   }
 
-  function bootGameInPage() {
-    const manualUrl = document.getElementById('romUrlInput').value.trim();
-    const gameUrl = manualUrl || uploadedBlobUrl;
-    const core = document.getElementById('coreSelect').value;
-
-    if (!gameUrl) {
-      setStatus('[ERRO] Selecione primeiro um arquivo de ROM no painel esquerdo ou cole a URL da ROM.');
-      return;
-    }
-
-    document.getElementById('coreBadge').textContent = `CORE: ${core.toUpperCase()}`;
-    setStatus(`[INICIANDO] Carregando núcleo ${core.toUpperCase()} dentro da página...`);
-
-    const screen = document.getElementById('gameScreen');
-    screen.innerHTML = '<div id="ejs-player" style="width:100%;height:100%;"></div>';
-
-    // Remove script anterior se existir
-    const oldScript = document.getElementById('ejs-loader-script');
-    if (oldScript) oldScript.remove();
-
-    // Configuração global exigida pelo EmulatorJS
-    window.EJS_player = '#ejs-player';
-    window.EJS_core = core;
-    window.EJS_gameName = uploadedFileName || 'SimRally_Web_Game';
-    window.EJS_gameUrl = gameUrl;
-    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-    window.EJS_startOnLoaded = true;
-    window.EJS_color = '#ff6600';
-    window.EJS_language = 'pt-BR';
-
-    const script = document.createElement('script');
-    script.id = 'ejs-loader-script';
-    script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-    script.onload = () => {
-      setStatus(`[RODANDO] ${window.EJS_gameName} ativo na tela (${core.toUpperCase()}).`);
-    };
-    script.onerror = () => {
-      setStatus('[ERRO] Falha ao carregar o motor WebAssembly (verifique sua conexão com a internet).');
-    };
-    document.body.appendChild(script);
+  function deleteSelectedGame() {
+    if (games.length <= 1) return;
+    games = games.filter(g => g.id !== selectedId);
+    selectedId = games[0].id;
+    saveGames();
+    renderAll();
   }
 
-  function toggleFullscreen() {
-    const wrapper = document.getElementById('screenWrapper');
-    if (!document.fullscreenElement) {
-      wrapper.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
   }
 
-  function stopAndReset() {
-    location.reload();
-  }
+  renderAll();
 </script>
 </body>
 </html>
