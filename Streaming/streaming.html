@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Overlay Twitch SRO Style</title>
+<title>Overlay Twitch SRO Style — Room sro-live</title>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -15,6 +15,7 @@
     color: #ffffff;
   }
 
+  /* Torre lateral estilo SRO */
   .tower-wrapper {
     position: absolute;
     top: 40px;
@@ -167,6 +168,7 @@
   .legend-item { display: flex; align-items: center; gap: 4px; }
   .dot { width: 8px; height: 8px; display: inline-block; }
 
+  /* Caixa superior de relógio / volta / bandeira */
   .top-telemetry {
     position: absolute;
     top: 40px;
@@ -232,8 +234,9 @@
   </div>
 
 <script>
+  const DEFAULT_ROOM = 'sro-live';
   const params = new URLSearchParams(window.location.search);
-  const roomId = (params.get('room') || 'default').trim();
+  const roomId = (params.get('room') || DEFAULT_ROOM).trim();
   const STORAGE_KEY = `sro_motorsport_overlay_data_${roomId}`;
 
   const defaultData = {
