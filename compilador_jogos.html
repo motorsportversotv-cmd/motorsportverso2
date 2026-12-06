@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SimRally & AC Web Arcade — Jogar Direto na Página</title>
+  <title>SimRally & AC — Links dos Jogos</title>
   <style>
     :root {
       --bg-dark: #121212;
@@ -27,17 +27,15 @@
       background: var(--bg-dark);
       color: var(--text-main);
       font-family: var(--font-ui);
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      user-select: none;
     }
 
     header {
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -66,240 +64,141 @@
       font-weight: 700;
     }
 
-    .actions {
+    .container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+
+    .game-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .game-card:hover {
+      border-color: var(--accent-orange);
+    }
+
+    .game-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+
+    .game-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .game-url {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .card-actions {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
 
     .btn {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: 0.15s;
     }
 
     .btn:hover { border-color: var(--accent-orange); }
 
-    .btn-play {
-      background: var(--accent-green);
-      border-color: var(--accent-green);
-      color: #05160c;
-      font-weight: 800;
-    }
-
-    .btn-play:hover { filter: brightness(1.08); }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: 300px 1fr 290px;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .panel {
-      background: var(--bg-panel);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .panel:last-child { border-right: none; border-left: 1px solid var(--border); }
-
-    .panel-header {
-      padding: 10px 14px;
-      background: var(--bg-elevated);
-      border-bottom: 1px solid var(--border);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .panel-body {
-      padding: 12px;
-      overflow-y: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .game-item {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-      cursor: pointer;
-      transition: 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .game-item:hover { border-color: #4a4a4a; }
-
-    .game-item.active {
+    .btn-link {
+      background: var(--accent-orange);
       border-color: var(--accent-orange);
-      background: #282019;
-    }
-
-    .game-item .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .game-item .name {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .badge-tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 3px;
-      background: #141414;
-      color: var(--accent-orange);
-      border: 1px solid var(--border);
-    }
-
-    .game-item .sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    /* TELA DO JOGO */
-    .viewport-area {
-      background: #0d0d0d;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .canvas-wrapper {
+      color: #fff;
       flex: 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
     }
 
-    canvas#gameCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .btn-link:hover { filter: brightness(1.08); }
 
-    .overlay-msg {
-      position: absolute;
-      inset: 0;
-      background: rgba(12, 12, 12, 0.82);
+    .side-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
       gap: 12px;
+      align-self: start;
     }
 
-    .overlay-msg h2 {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .overlay-msg p {
-      font-size: 13px;
-      color: var(--text-muted);
-      max-width: 440px;
-      line-height: 1.5;
-    }
-
-    .console-bar {
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border);
-      padding: 8px 14px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--accent-green);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* TELEMETRIA */
-    .stat-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .stat-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      padding: 10px;
-      border-radius: 5px;
-    }
-
-    .stat-card .title {
-      font-size: 10px;
-      color: var(--text-muted);
+    .side-panel h2 {
+      font-size: 12px;
       text-transform: uppercase;
-    }
-
-    .stat-card .num {
-      font-size: 16px;
-      font-weight: 800;
-      font-family: var(--font-mono);
-      margin-top: 3px;
-      color: var(--text-main);
-    }
-
-    .section-divider {
-      font-size: 11px;
-      font-weight: 700;
+      letter-spacing: 0.7px;
       color: var(--accent-orange);
       border-bottom: 1px solid var(--border);
-      padding-bottom: 4px;
-      margin-top: 6px;
-      text-transform: uppercase;
+      padding-bottom: 6px;
     }
 
-    .key-row {
+    .field {
       display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      padding: 6px 8px;
-      background: var(--bg-elevated);
-      border-radius: 4px;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input {
+      background: var(--bg-input);
       border: 1px solid var(--border);
-    }
-
-    .key-cap {
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 12px;
       font-family: var(--font-mono);
-      color: var(--accent-cyan);
-      font-weight: 700;
+      width: 100%;
     }
 
-    @media (max-width: 1024px) {
-      .workspace { grid-template-columns: 1fr; overflow-y: auto; }
-      body { height: auto; overflow: auto; }
-      .canvas-wrapper { min-height: 420px; }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -307,493 +206,194 @@
 
 <header>
   <div class="brand">
-    <span class="brand-badge">WEB SIM</span>
-    <h1>SimRally & AC — Jogo Direto na Página</h1>
-  </div>
-
-  <div class="actions">
-    <button class="btn" onclick="resetStage()">Reiniciar Estágio (R)</button>
-    <button class="btn btn-play" onclick="startGame()">▶ INICIAR NA TELA</button>
+    <span class="brand-badge">LINKS</span>
+    <h1>SimRally & AC — Links dos Jogos</h1>
   </div>
 </header>
 
-<div class="workspace">
-  <!-- ESQUERDA: MODOS / JOGOS -->
-  <aside class="panel">
-    <div class="panel-header">
-      <span>Modos & Categorias</span>
-      <span style="color: var(--accent-orange);">OFFLINE HTML5</span>
-    </div>
-    <div class="panel-body" id="modeList"></div>
-  </aside>
+<div class="container">
+  <section class="links-grid" id="linksGrid"></section>
 
-  <!-- CENTRO: TELA DO JOGO -->
-  <main class="viewport-area">
-    <div class="canvas-wrapper">
-      <canvas id="gameCanvas"></canvas>
+  <aside class="side-panel">
+    <h2>Adicionar / Editar Link</h2>
 
-      <div class="overlay-msg" id="startOverlay">
-        <span class="badge-tag" id="overlayBadge">GRAVEL / RALLY2</span>
-        <h2 id="overlayTitle">Assetto Corsa Rally — Special Stage</h2>
-        <p id="overlayDesc">
-          Estágio de cascalho de alta velocidade. Controle a derrapagem nas curvas fechadas e evite sair para a terra solta.
-        </p>
-        <button class="btn btn-play" style="font-size:14px; padding:12px 24px;" onclick="startGame()">
-          ▶ JOGAR AGORA
-        </button>
-      </div>
+    <div class="field">
+      <label>Nome do Jogo</label>
+      <input type="text" id="inpName" placeholder="Ex.: Assetto Corsa Rally" />
     </div>
 
-    <div class="console-bar">
-      <span id="consoleStatus">[PRONTO] Clique em ▶ JOGAR AGORA ou pressione ESPAÇO.</span>
-      <span id="bestTimeLabel">Recorde: —</span>
-    </div>
-  </main>
-
-  <!-- DIREITA: TELEMETRIA AO VIVO -->
-  <aside class="panel">
-    <div class="panel-header">
-      <span>Telemetria ao Vivo</span>
-      <span>60 FPS</span>
+    <div class="field">
+      <label>Categoria / Tag</label>
+      <input type="text" id="inpTag" placeholder="Ex.: Rally / Sim" />
     </div>
 
-    <div class="panel-body">
-      <div class="stat-cards">
-        <div class="stat-card">
-          <div class="title">Velocidade</div>
-          <div class="num" id="hudSpeed">0 km/h</div>
-        </div>
-        <div class="stat-card">
-          <div class="title">Tempo Estágio</div>
-          <div class="num" id="hudTime">00:00.0</div>
-        </div>
-        <div class="stat-card">
-          <div class="title">Distância</div>
-          <div class="num" id="hudDist">0 / 2500 m</div>
-        </div>
-        <div class="stat-card">
-          <div class="title">Superfície</div>
-          <div class="num" id="hudSurface">CASCALHO</div>
-        </div>
-      </div>
-
-      <div class="section-divider">Controles no Teclado</div>
-      <div class="key-row"><span>Acelerar</span><span class="key-cap">W / ↑</span></div>
-      <div class="key-row"><span>Freio / Ré</span><span class="key-cap">S / ↓</span></div>
-      <div class="key-row"><span>Direção</span><span class="key-cap">A D / ← →</span></div>
-      <div class="key-row"><span>Freio de Mão (Drift)</span><span class="key-cap">ESPAÇO</span></div>
-      <div class="key-row"><span>Reiniciar Estágio</span><span class="key-cap">R</span></div>
+    <div class="field">
+      <label>Link (URL completa)</label>
+      <input type="text" id="inpUrl" placeholder="https://..." />
     </div>
+
+    <button class="btn btn-link" onclick="saveLink()">Salvar Link</button>
   </aside>
 </div>
 
 <script>
-  const MODES = [
+  const STORAGE_KEY = 'simrally_game_links_v1';
+
+  const DEFAULT_LINKS = [
     {
       id: 'ac_rally',
       name: 'Assetto Corsa Rally',
-      tag: 'GRAVEL / RALLY2',
-      desc: 'Estágio de terra e cascalho com curvas rápidas e derrapagem controlada.',
-      surfaceName: 'CASCALHO',
-      maxSpeed: 215,
-      accel: 115,
-      grip: 0.90,
-      driftFactor: 1.45,
-      carColor: '#ff6600',
-      roadColor: '#5c4938',
-      shoulderColor: '#8c6d4f',
-      grassColor: '#263822',
-      stripeColor: '#d9b382',
-      stageLength: 2500
+      tag: 'RALLY / STEAM',
+      url: 'https://store.steampowered.com/app/3917090/Assetto_Corsa_Rally/'
     },
     {
-      id: 'ac_gt3',
-      name: 'Assetto Corsa — GT3 Sprint',
-      tag: 'TARMAC / GT3',
-      desc: 'Asfalto seco de alta aderência, frenagens tardias e velocidade máxima elevada.',
-      surfaceName: 'ASFALTO',
-      maxSpeed: 275,
-      accel: 145,
-      grip: 1.15,
-      driftFactor: 0.95,
-      carColor: '#e10600',
-      roadColor: '#2b2d30',
-      shoulderColor: '#c81d25',
-      grassColor: '#1f331d',
-      stripeColor: '#f1f1f1',
-      stageLength: 3200
+      id: 'ac',
+      name: 'Assetto Corsa',
+      tag: 'CIRCUITO & MODS / STEAM',
+      url: 'https://store.steampowered.com/app/244210/Assetto_Corsa/'
     },
     {
-      id: 'ea_wrc_snow',
-      name: 'EA WRC — Rally Sweden (Neve)',
-      tag: 'SNOW / RALLY1',
-      desc: 'Pista congelada com pneus com cravos: antecipe as curvas e use o freio de mão.',
-      surfaceName: 'NEVE / GELO',
-      maxSpeed: 205,
-      accel: 110,
-      grip: 0.72,
-      driftFactor: 1.75,
-      carColor: '#00a8ff',
-      roadColor: '#cfd9e3',
-      shoulderColor: '#9eb3c7',
-      grassColor: '#e6eef5',
-      stripeColor: '#ff6600',
-      stageLength: 2600
+      id: 'ac_evo',
+      name: 'Assetto Corsa EVO',
+      tag: 'SIMRACING / STEAM',
+      url: 'https://store.steampowered.com/app/3058630/Assetto_Corsa_EVO/'
     },
     {
-      id: 'dakar_raid',
-      name: 'Rally dos Sertões / Dakar T1+',
-      tag: 'CROSS-COUNTRY',
-      desc: 'Trilha off-road longa com alta suspensão e trechos abertos de terra batida.',
-      surfaceName: 'TERRA / DUNA',
-      maxSpeed: 195,
-      accel: 105,
-      grip: 0.85,
-      driftFactor: 1.35,
-      carColor: '#fca311',
-      roadColor: '#8a5a32',
-      shoulderColor: '#b57b45',
-      grassColor: '#593d22',
-      stripeColor: '#f4d35e',
-      stageLength: 3500
+      id: 'acc',
+      name: 'Assetto Corsa Competizione',
+      tag: 'GT3 / STEAM',
+      url: 'https://store.steampowered.com/app/805550/Assetto_Corsa_Competizione/'
+    },
+    {
+      id: 'ea_wrc',
+      name: 'EA SPORTS WRC',
+      tag: 'WRC / STEAM',
+      url: 'https://store.steampowered.com/app/1849250/EA_SPORTS_WRC/'
+    },
+    {
+      id: 'dr2',
+      name: 'DiRT Rally 2.0',
+      tag: 'RALLY / STEAM',
+      url: 'https://store.steampowered.com/app/690790/DiRT_Rally_20/'
+    },
+    {
+      id: 'beamng',
+      name: 'BeamNG.drive',
+      tag: 'OFF-ROAD & FÍSICA / STEAM',
+      url: 'https://store.steampowered.com/app/284160/BeamNGdrive/'
+    },
+    {
+      id: 'ams2',
+      name: 'Automobilista 2',
+      tag: 'BRASIL & GT / STEAM',
+      url: 'https://store.steampowered.com/app/1066890/Automobilista_2/'
     }
   ];
 
-  let selectedMode = MODES[0];
-  let bestTimes = {};
-  let running = false;
-  let finished = false;
-  let lastFrame = 0;
+  let items = loadItems();
 
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-
-  // Estado do veículo e pista
-  const state = {
-    carX: 0,         // -1 (esquerda) a +1 (direita)
-    carAngle: 0,
-    speed: 0,        // km/h
-    distance: 0,     // metros
-    elapsed: 0,      // segundos
-    roadCurve: 0,
-    targetCurve: 0,
-    particles: []
-  };
-
-  const keys = {};
-  window.addEventListener('keydown', (e) => {
-    keys[e.code] = true;
-    if (e.code === 'KeyR') resetStage();
-    if (e.code === 'Space' && !running) {
-      e.preventDefault();
-      startGame();
+  function loadItems() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(saved) && saved.length ? saved : [...DEFAULT_LINKS];
+    } catch {
+      return [...DEFAULT_LINKS];
     }
-  });
-  window.addEventListener('keyup', (e) => {
-    keys[e.code] = false;
-  });
-
-  function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(400, Math.floor(rect.width));
-    canvas.height = Math.max(300, Math.floor(rect.height));
   }
-  window.addEventListener('resize', resizeCanvas);
 
-  function renderModeList() {
-    const container = document.getElementById('modeList');
-    container.innerHTML = '';
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
 
-    MODES.forEach(m => {
-      const div = document.createElement('div');
-      div.className = 'game-item' + (m.id === selectedMode.id ? ' active' : '');
-      div.onclick = () => {
-        selectedMode = m;
-        renderModeList();
-        resetStage(true);
-      };
-      div.innerHTML = `
-        <div class="top">
-          <span class="name">${m.name}</span>
-          <span class="badge-tag">${m.tag}</span>
-        </div>
-        <div class="sub">Superfície: ${m.surfaceName} | ${m.stageLength}m</div>
+  function saveLink() {
+    const name = document.getElementById('inpName').value.trim();
+    const tag = document.getElementById('inpTag').value.trim() || 'JOGO';
+    let url = document.getElementById('inpUrl').value.trim();
+
+    if (!name || !url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      url = 'https://' + url;
+    }
+
+    const idx = items.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+    if (idx >= 0) {
+      items[idx] = { ...items[idx], name, tag, url };
+    } else {
+      items.unshift({ id: 'lnk_' + Date.now(), name, tag, url });
+    }
+
+    persist();
+    render();
+    document.getElementById('inpName').value = '';
+    document.getElementById('inpTag').value = '';
+    document.getElementById('inpUrl').value = '';
+  }
+
+  function fillForm(item) {
+    document.getElementById('inpName').value = item.name;
+    document.getElementById('inpTag').value = item.tag;
+    document.getElementById('inpUrl').value = item.url;
+  }
+
+  function removeItem(id) {
+    if (items.length <= 1) return;
+    items = items.filter(x => x.id !== id);
+    persist();
+    render();
+  }
+
+  function render() {
+    const grid = document.getElementById('linksGrid');
+    grid.innerHTML = '';
+
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+
+      const top = document.createElement('div');
+      top.innerHTML = `
+        <div class="game-tag">${escapeHtml(item.tag)}</div>
+        <div class="game-title">${escapeHtml(item.name)}</div>
+        <div class="game-url">${escapeHtml(item.url)}</div>
       `;
-      container.appendChild(div);
+
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+
+      const a = document.createElement('a');
+      a.className = 'btn btn-link';
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = 'Abrir Link';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn';
+      editBtn.textContent = 'Editar';
+      editBtn.onclick = () => fillForm(item);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn';
+      delBtn.textContent = '×';
+      delBtn.onclick = () => removeItem(item.id);
+
+      actions.append(a, editBtn, delBtn);
+      card.append(top, actions);
+      grid.appendChild(card);
     });
   }
 
-  function resetStage(showOverlay = false) {
-    state.carX = 0;
-    state.carAngle = 0;
-    state.speed = 0;
-    state.distance = 0;
-    state.elapsed = 0;
-    state.roadCurve = 0;
-    state.targetCurve = 0;
-    state.particles = [];
-    finished = false;
-
-    document.getElementById('hudSurface').textContent = selectedMode.surfaceName;
-    document.getElementById('overlayBadge').textContent = selectedMode.tag;
-    document.getElementById('overlayTitle').textContent = selectedMode.name;
-    document.getElementById('overlayDesc').textContent = selectedMode.desc;
-
-    const best = bestTimes[selectedMode.id];
-    document.getElementById('bestTimeLabel').textContent = best ? `Recorde: ${formatTime(best)}` : 'Recorde: —';
-
-    if (showOverlay) {
-      running = false;
-      document.getElementById('startOverlay').style.display = 'flex';
-      document.getElementById('consoleStatus').textContent = `[SELECIONADO] ${selectedMode.name} pronto.`;
-    } else {
-      document.getElementById('startOverlay').style.display = 'none';
-      running = true;
-      document.getElementById('consoleStatus').textContent = `[CORRENDO] ${selectedMode.name} — Boa prova!`;
-    }
-    updateHud();
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
   }
 
-  function startGame() {
-    resizeCanvas();
-    resetStage(false);
-    lastFrame = performance.now();
-    requestAnimationFrame(loop);
-  }
-
-  function formatTime(sec) {
-    const mins = Math.floor(sec / 60);
-    const rem = sec % 60;
-    return `${String(mins).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
-  }
-
-  function updateHud() {
-    document.getElementById('hudSpeed').textContent = `${Math.round(state.speed)} km/h`;
-    document.getElementById('hudTime').textContent = formatTime(state.elapsed);
-    document.getElementById('hudDist').textContent = `${Math.min(selectedMode.stageLength, Math.round(state.distance))} / ${selectedMode.stageLength} m`;
-  }
-
-  function updatePhysics(dt) {
-    if (!running || finished) return;
-
-    state.elapsed += dt;
-
-    const up = keys['KeyW'] || keys['ArrowUp'];
-    const down = keys['KeyS'] || keys['ArrowDown'];
-    const left = keys['KeyA'] || keys['ArrowLeft'];
-    const right = keys['KeyD'] || keys['ArrowRight'];
-    const handbrake = keys['Space'];
-
-    // Aceleração e frenagem
-    if (up) {
-      state.speed += selectedMode.accel * dt;
-    } else if (down) {
-      state.speed -= selectedMode.accel * 1.6 * dt;
-    } else {
-      state.speed -= 38 * dt;
-    }
-
-    if (handbrake) {
-      state.speed -= 65 * dt;
-    }
-
-    // Penalidade de aderência fora da pista
-    const offRoad = Math.abs(state.carX) > 0.88;
-    const maxAllowed = offRoad ? selectedMode.maxSpeed * 0.58 : selectedMode.maxSpeed;
-    state.speed = Math.max(0, Math.min(maxAllowed, state.speed));
-
-    // Curvas dinâmicas da pista baseadas na distância
-    const sector = Math.floor(state.distance / 280);
-    if (sector % 3 === 1) state.targetCurve = 0.65;
-    else if (sector % 3 === 2) state.targetCurve = -0.75;
-    else state.targetCurve = 0;
-
-    state.roadCurve += (state.targetCurve - state.roadCurve) * dt * 1.8;
-
-    // Direção e força centrífuga
-    const speedRatio = state.speed / selectedMode.maxSpeed;
-    const steerInput = (right ? 1 : 0) - (left ? 1 : 0);
-    const turnAuthority = (handbrake ? 1.95 : 1.35) * selectedMode.grip;
-
-    state.carX += steerInput * turnAuthority * (0.35 + speedRatio) * dt;
-    state.carX -= state.roadCurve * speedRatio * 0.82 * dt;
-    state.carX = Math.max(-1.45, Math.min(1.45, state.carX));
-
-    const targetAngle = steerInput * (handbrake ? 0.36 : 0.18) * selectedMode.driftFactor;
-    state.carAngle += (targetAngle - state.carAngle) * dt * 10;
-
-    // Avanço em metros
-    state.distance += (state.speed / 3.6) * dt;
-
-    // Poeira / fumaça
-    if (state.speed > 35 && (Math.abs(steerInput) > 0 || handbrake || offRoad)) {
-      state.particles.push({
-        x: canvas.width / 2 + state.carX * (canvas.width * 0.24) + (Math.random() - 0.5) * 26,
-        y: canvas.height - 68,
-        vx: (Math.random() - 0.5) * 40,
-        vy: 60 + Math.random() * 50,
-        alpha: 0.65,
-        size: 5 + Math.random() * 6
-      });
-    }
-
-    state.particles.forEach(p => {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.alpha -= 1.2 * dt;
-    });
-    state.particles = state.particles.filter(p => p.alpha > 0);
-
-    // Chegada
-    if (state.distance >= selectedMode.stageLength) {
-      finished = true;
-      running = false;
-      const prevBest = bestTimes[selectedMode.id];
-      if (!prevBest || state.elapsed < prevBest) {
-        bestTimes[selectedMode.id] = state.elapsed;
-      }
-      document.getElementById('bestTimeLabel').textContent = `Recorde: ${formatTime(bestTimes[selectedMode.id])}`;
-      document.getElementById('overlayBadge').textContent = 'ESTÁGIO CONCLUÍDO';
-      document.getElementById('overlayTitle').textContent = `Tempo Final: ${formatTime(state.elapsed)}`;
-      document.getElementById('overlayDesc').textContent = `Você completou ${selectedMode.name} (${selectedMode.stageLength}m). Clique abaixo para correr novamente.`;
-      document.getElementById('startOverlay').style.display = 'flex';
-      document.getElementById('consoleStatus').textContent = `[CHEGADA] Estágio finalizado em ${formatTime(state.elapsed)}!`;
-    }
-
-    updateHud();
-  }
-
-  function drawScene() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const horizon = h * 0.34;
-
-    // Céu / fundo
-    ctx.fillStyle = '#141820';
-    ctx.fillRect(0, 0, w, horizon);
-
-    // Terreno lateral
-    ctx.fillStyle = selectedMode.grassColor;
-    ctx.fillRect(0, horizon, w, h - horizon);
-
-    // Estrada em perspectiva pseudo-3D
-    const strips = 48;
-    const stripH = (h - horizon) / strips;
-
-    for (let i = 0; i < strips; i++) {
-      const t1 = i / strips;
-      const t2 = (i + 1) / strips;
-      const y1 = horizon + i * stripH;
-      const y2 = y1 + stripH + 1;
-
-      const roadW1 = w * (0.08 + t1 * 0.56);
-      const roadW2 = w * (0.08 + t2 * 0.56);
-
-      const curveOffset1 = state.roadCurve * Math.pow(1 - t1, 2) * (w * 0.28);
-      const curveOffset2 = state.roadCurve * Math.pow(1 - t2, 2) * (w * 0.28);
-
-      const cx1 = w / 2 + curveOffset1;
-      const cx2 = w / 2 + curveOffset2;
-
-      const stripePhase = Math.floor((state.distance * 0.18) + (1 - t1) * 14) % 2 === 0;
-
-      // Zebra / acostamento
-      ctx.fillStyle = stripePhase ? selectedMode.shoulderColor : '#222222';
-      ctx.beginPath();
-      ctx.moveTo(cx1 - roadW1 * 0.55, y1);
-      ctx.lineTo(cx1 + roadW1 * 0.55, y1);
-      ctx.lineTo(cx2 + roadW2 * 0.55, y2);
-      ctx.lineTo(cx2 - roadW2 * 0.55, y2);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pista principal
-      ctx.fillStyle = selectedMode.roadColor;
-      ctx.beginPath();
-      ctx.moveTo(cx1 - roadW1 * 0.5, y1);
-      ctx.lineTo(cx1 + roadW1 * 0.5, y1);
-      ctx.lineTo(cx2 + roadW2 * 0.5, y2);
-      ctx.lineTo(cx2 - roadW2 * 0.5, y2);
-      ctx.closePath();
-      ctx.fill();
-
-      // Faixa central
-      if (stripePhase) {
-        ctx.fillStyle = selectedMode.stripeColor;
-        ctx.fillRect(cx1 - 2, y1, 4, stripH + 1);
-      }
-    }
-
-    // Linha de chegada visível perto do fim
-    const remaining = selectedMode.stageLength - state.distance;
-    if (remaining < 180 && remaining > 0) {
-      const progress = 1 - remaining / 180;
-      const fy = horizon + progress * (h - horizon);
-      const fw = w * (0.1 + progress * 0.54);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(w / 2 - fw / 2, fy, fw, 8);
-    }
-
-    // Partículas de poeira/neve
-    state.particles.forEach(p => {
-      ctx.fillStyle = `rgba(210, 195, 175, ${p.alpha})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Carro do jogador
-    const carScreenX = w / 2 + state.carX * (w * 0.24);
-    const carScreenY = h - 78;
-
-    ctx.save();
-    ctx.translate(carScreenX, carScreenY);
-    ctx.rotate(state.carAngle);
-
-    // Sombra
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(-23, -36, 46, 76);
-
-    // Carroceria
-    ctx.fillStyle = selectedMode.carColor;
-    ctx.beginPath();
-    ctx.roundRect(-20, -38, 40, 72, 7);
-    ctx.fill();
-
-    // Para-brisa e vidro traseiro
-    ctx.fillStyle = '#15191f';
-    ctx.fillRect(-15, -18, 30, 14);
-    ctx.fillRect(-14, 14, 28, 10);
-
-    // Aerofólio traseiro
-    ctx.fillStyle = '#111111';
-    ctx.fillRect(-22, 30, 44, 6);
-
-    // Faróis
-    ctx.fillStyle = '#fff5cc';
-    ctx.fillRect(-16, -39, 8, 3);
-    ctx.fillRect(8, -39, 8, 3);
-
-    ctx.restore();
-  }
-
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
-    lastFrame = now;
-
-    updatePhysics(dt);
-    drawScene();
-
-    if (running) {
-      requestAnimationFrame(loop);
-    }
-  }
-
-  // Inicialização visual
-  renderModeList();
-  resizeCanvas();
-  resetStage(true);
-  drawScene();
+  render();
 </script>
 </body>
 </html>
