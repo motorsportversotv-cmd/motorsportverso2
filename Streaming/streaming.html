@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<title>Overlay Twitch SRO Style</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px;
+    height: 1080px;
+    background: transparent;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    color: #ffffff;
+  }
+
+  .tower-wrapper {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    width: 350px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.75));
+  }
+
+  .series-header {
+    background: linear-gradient(135deg, #0b132b 0%, #1c2541 100%);
+    border-left: 6px solid #e63946;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top-right-radius: 4px;
+  }
+
+  .series-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .session-badge {
+    background: #e63946;
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .status-bar {
+    background: #111622;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #2b354d;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .flag-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: #2ec4b6;
+    box-shadow: 0 0 8px #2ec4b6;
+  }
+
+  .flag-yellow .flag-indicator { background: #ffbe0b; box-shadow: 0 0 10px #ffbe0b; }
+  .flag-red .flag-indicator { background: #e63946; box-shadow: 0 0 10px #e63946; }
+  .flag-fcy .flag-indicator { background: #ff9f1c; box-shadow: 0 0 10px #ff9f1c; }
+
+  .standings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+  }
+
+  .driver-row {
+    display: grid;
+    grid-template-columns: 34px 6px 46px 1fr 96px;
+    align-items: center;
+    background: rgba(15, 20, 32, 0.92);
+    height: 34px;
+    font-size: 14px;
+    transition: all 0.25s ease;
+  }
+
+  .driver-row:nth-child(even) {
+    background: rgba(22, 29, 46, 0.92);
+  }
+
+  .pos {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+    color: #e2e8f0;
+  }
+
+  .driver-row:first-child .pos {
+    background: #e63946;
+    color: #fff;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .class-bar { height: 100%; width: 100%; }
+  .cat-PRO { background: #ffffff; }
+  .cat-GOLD { background: #f59e0b; }
+  .cat-SILVER { background: #94a3b8; }
+  .cat-AM { background: #e63946; }
+
+  .car-num {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    color: #94a3b8;
+  }
+
+  .driver-name {
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 6px;
+  }
+
+  .timing-data {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: right;
+    padding-right: 10px;
+    color: #cbd5e1;
+  }
+
+  .driver-row:first-child .timing-data {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+
+  .fastest-lap { color: #d946ef !important; }
+
+  .tower-footer {
+    background: #0b132b;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    border-bottom-right-radius: 4px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; display: inline-block; }
+
+  .top-telemetry {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(11, 19, 43, 0.94);
+    border-top: 4px solid #e63946;
+    border-radius: 4px;
+    padding: 8px 18px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    font-family: 'Chakra Petch', sans-serif;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7));
+  }
+
+  .top-clock { font-size: 20px; font-weight: 700; color: #ffffff; }
+  .top-counter { font-size: 16px; font-weight: 700; color: #38bdf8; }
+
+  .top-flag {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 3px;
+    background: #15803d;
+    color: #ffffff;
+  }
+  .top-flag.yellow { background: #ca8a04; color: #000; }
+  .top-flag.fcy { background: #ea580c; color: #fff; }
+  .top-flag.red { background: #dc2626; color: #fff; }
+</style>
+</head>
+<body>
+
+  <div class="top-telemetry">
+    <div class="top-clock" id="ui-clock">00:00</div>
+    <div class="top-counter" id="ui-top-counter">LAP 14 / 25</div>
+    <div class="top-flag" id="ui-top-flag">GREEN FLAG</div>
+  </div>
+
+  <div class="tower-wrapper">
+    <div class="series-header">
+      <div class="series-title" id="ui-series">SRO GT / RALLY SERIES</div>
+      <div class="session-badge" id="ui-mode">RACE</div>
+    </div>
+
+    <div class="status-bar" id="ui-flag-container">
+      <div>
+        <span class="flag-indicator"></span>
+        <span id="ui-flag-text">GREEN FLAG</span>
+      </div>
+      <div id="ui-counter">LAP 14 / 25</div>
+    </div>
+
+    <div class="standings-list" id="ui-standings"></div>
+
+    <div class="tower-footer">
+      <div class="legend-item"><span class="dot cat-PRO"></span> PRO / WRC</div>
+      <div class="legend-item"><span class="dot cat-GOLD"></span> GOLD</div>
+      <div class="legend-item"><span class="dot cat-SILVER"></span> SILVER</div>
+      <div class="legend-item"><span class="dot cat-AM"></span> AM</div>
+    </div>
+  </div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const roomId = (params.get('room') || 'default').trim();
+  const STORAGE_KEY = `sro_motorsport_overlay_data_${roomId}`;
+
+  const defaultData = {
+    seriesName: 'SRO GT / RALLY SERIES',
+    mode: 'CIRCUIT',
+    flag: 'GREEN',
+    clockText: '12:05',
+    counterText: 'LAP 14 / 25',
+    drivers: [
+      { num: '32', name: 'VANTHOOR', cat: 'PRO', gap: 'INTERVAL', fastest: false },
+      { num: '46', name: 'ROSSI', cat: 'GOLD', gap: '+0.842', fastest: true },
+      { num: '88', name: 'MARCIELLO', cat: 'PRO', gap: '+1.410', fastest: false },
+      { num: '51', name: 'ROVERA', cat: 'SILVER', gap: '+3.115', fastest: false },
+      { num: '99', name: 'AKA', cat: 'AM', gap: '+5.890', fastest: false },
+      { num: '77', name: 'ROBL', cat: 'PRO', gap: '+9.204', fastest: false }
+    ]
+  };
+
+  function renderOverlay(data) {
+    document.getElementById('ui-series').textContent = data.seriesName || 'SRO GT / RALLY SERIES';
+    document.getElementById('ui-mode').textContent = data.mode === 'RALLY' ? 'STAGE / HILLCLIMB' : 'RACE';
+    document.getElementById('ui-counter').textContent = data.counterText || '';
+    document.getElementById('ui-top-counter').textContent = data.counterText || '';
+    document.getElementById('ui-clock').textContent = data.clockText || '00:00';
+
+    const flagContainer = document.getElementById('ui-flag-container');
+    const flagText = document.getElementById('ui-flag-text');
+    const topFlag = document.getElementById('ui-top-flag');
+
+    flagContainer.className = 'status-bar';
+    topFlag.className = 'top-flag';
+
+    let label = data.mode === 'RALLY' ? 'STAGE LIVE' : 'GREEN FLAG';
+    if (data.flag === 'YELLOW') {
+      flagContainer.classList.add('flag-yellow');
+      topFlag.classList.add('yellow');
+      label = 'YELLOW FLAG';
+    } else if (data.flag === 'FCY') {
+      flagContainer.classList.add('flag-fcy');
+      topFlag.classList.add('fcy');
+      label = 'FULL COURSE YELLOW';
+    } else if (data.flag === 'RED') {
+      flagContainer.classList.add('flag-red');
+      topFlag.classList.add('red');
+      label = 'RED FLAG';
+    }
+
+    flagText.textContent = label;
+    topFlag.textContent = label;
+
+    const listEl = document.getElementById('ui-standings');
+    listEl.innerHTML = '';
+
+    (data.drivers || []).forEach((drv, index) => {
+      const row = document.createElement('div');
+      row.className = 'driver-row';
+      const timeDisplay = (index === 0 && data.mode === 'CIRCUIT' && !drv.gap) ? 'LEADER' : drv.gap;
+
+      row.innerHTML = `
+        <div class="pos">${index + 1}</div>
+        <div class="class-bar cat-${drv.cat}"></div>
+        <div class="car-num">#${drv.num}</div>
+        <div class="driver-name">${drv.name}</div>
+        <div class="timing-data ${drv.fastest ? 'fastest-lap' : ''}">${timeDisplay}</div>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function loadAndRender() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : defaultData;
+    renderOverlay(data);
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) loadAndRender();
+  });
+
+  setInterval(loadAndRender, 400);
+  loadAndRender();
+</script>
+</body>
+</html>
