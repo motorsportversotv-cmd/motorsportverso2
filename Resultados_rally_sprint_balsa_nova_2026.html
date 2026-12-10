@@ -19,12 +19,23 @@
             padding: 15px 25px;
             border-radius: 8px;
             border-left: 6px solid #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         header h1 {
             margin: 0;
             font-size: 1.5rem;
             text-transform: uppercase;
             letter-spacing: 1px;
+        }
+        header .sub {
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px 10px;
+            border-radius: 4px;
         }
         main {
             background: #1e1e1e;
@@ -50,7 +61,11 @@
             font-size: 0.85rem;
             letter-spacing: 0.5px;
         }
-        tr:hover {
+        tr.main-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        tr.main-row:hover {
             background-color: #2a2a2a;
         }
         .pos {
@@ -72,131 +87,52 @@
             border-radius: 4px;
             font-size: 0.85rem;
         }
-    </style>
-</head>
-<body>
+        /* Botão / Indicador de Parciais */
+        .btn-parciais {
+            background: #262626;
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-parciais:hover {
+            border-color: #ff6600;
+            color: #ff6600;
+            background: #2a1f18;
+        }
+        .main-row.expanded .btn-parciais {
+            background: #ff6600;
+            border-color: #ff6600;
+            color: #fff;
+        }
+        .arrow-icon {
+            transition: transform 0.2s ease;
+            display: inline-block;
+        }
+        .main-row.expanded .arrow-icon {
+            transform: rotate(180deg);
+        }
 
-    <header>
-        <h1>Resultados Rally Sprint Balsa Nova 2026</h1>
-    </header>
-
-    <main>
-        <table>
-            <thead>
-                <tr>
-                    <th>Pos</th>
-                    <th>Nº</th>
-                    <th>Piloto / Navegador</th>
-                    <th>Carro</th>
-                    <th>Equipe</th>
-                    <th>Categoria</th>
-                    <th>Tempo Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td class="pos">1º</td>
-                    <td>72</td>
-                    <td>Maia / Pontarolo</td>
-                    <td>Fiat Palio</td>
-                    <td>Maia Motorsport</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">50:33.1</td>
-                </tr>
-                <tr>
-                    <td class="pos">2º</td>
-                    <td>-</td>
-                    <td>Reis / Furtado</td>
-                    <td>Chevrolet Celta</td>
-                    <td>Fly Competition</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">50:51.0</td>
-                </tr>
-                <tr>
-                    <td class="pos">3º</td>
-                    <td>-</td>
-                    <td>A. Linzmeyer / C. Boscalo</td>
-                    <td>Peugeot 207</td>
-                    <td>Linzmayer's Team</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">50:53.7</td>
-                </tr>
-                <tr>
-                    <td class="pos">4º</td>
-                    <td>45</td>
-                    <td>Soares / Casarotto</td>
-                    <td>Peugeot 207</td>
-                    <td>Soares Rally Team</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">51:54.2</td>
-                </tr>
-                <tr>
-                    <td class="pos">5º</td>
-                    <td>32</td>
-                    <td>Paiva / Santos</td>
-                    <td>Mitsubishi L200 RS</td>
-                    <td>ProMacchina</td>
-                    <td><span class="categoria">RTT</span></td>
-                    <td class="tempo">52:10.8</td>
-                </tr>
-                <tr>
-                    <td class="pos">6º</td>
-                    <td>21</td>
-                    <td>M. Cedraz / G. Rocha</td>
-                    <td>Peugeot 207</td>
-                    <td>Bahia Rally</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">53:43.1</td>
-                </tr>
-                <tr>
-                    <td class="pos">7º</td>
-                    <td>22</td>
-                    <td>Didi / Ruckl Jr</td>
-                    <td>Peugeot 207</td>
-                    <td>-</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">54:21.5</td>
-                </tr>
-                <tr>
-                    <td class="pos">8º</td>
-                    <td>29</td>
-                    <td>A. Oliveira / Kravchenco</td>
-                    <td>VW Up TSI</td>
-                    <td>Megaself</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">1:00:25.0</td>
-                </tr>
-                <tr>
-                    <td class="pos">9º</td>
-                    <td>74</td>
-                    <td>T. Osternack / L. Telles</td>
-                    <td>Peugeot 207</td>
-                    <td>ProMacchina</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">1:00:26.9</td>
-                </tr>
-                <tr>
-                    <td class="pos-nc">NC</td>
-                    <td>7</td>
-                    <td>Archilla / Teixeira</td>
-                    <td>Renault Sandero RS</td>
-                    <td>Octanas Motorsport</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">NC</td>
-                </tr>
-
-                 <tr>
-                    <td class="pos-nc">NC</td>
-                    <td>10</td>
-                    <td>Sada\Oliveira Filho</td>
-                    <td>Ford Ká</td>
-                    <td>ASTJ</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">NC</td>
-                </tr>
-            </tbody>
-        </table>
-    </main>
-
-</body>
-</html>
+        /* Linha expansível das Parciais */
+        .parciais-row {
+            display: none;
+            background-color: #161616;
+        }
+        .parciais-row.show {
+            display: table-row;
+        }
+        .parciais-container {
+            padding: 15px 25px;
+            background: #171717;
+            border-left: 4px solid #ff6600;
+            border-radius: 0 0 6px 6px;
+        }
+        .parciais-header {
+            font-
