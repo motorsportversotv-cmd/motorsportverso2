@@ -33,7 +33,7 @@
         }
         header .sub {
             font-size: 0.85rem;
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.25);
             padding: 4px 10px;
             border-radius: 4px;
         }
@@ -45,29 +45,45 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
             overflow-x: auto;
         }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-        th, td {
+        
+        /* Cabeçalho da Tabela */
+        .table-header, .row-summary {
+            display: grid;
+            grid-template-columns: 60px 60px 2fr 1.5fr 1.5fr 1.2fr 110px 110px;
+            align-items: center;
             padding: 12px 15px;
-            border-bottom: 1px solid #333;
+            gap: 10px;
+            min-width: 850px;
         }
-        th {
+        .table-header {
             background-color: #242424;
             color: #ff6600;
             text-transform: uppercase;
             font-size: 0.85rem;
+            font-weight: bold;
             letter-spacing: 0.5px;
+            border-bottom: 1px solid #333;
         }
-        tr.main-row {
-            cursor: pointer;
+
+        /* Estilo do Accordion Nativo (Sem JS) */
+        details {
+            border-bottom: 1px solid #333;
             transition: background-color 0.2s;
         }
-        tr.main-row:hover {
-            background-color: #2a2a2a;
+        details:hover {
+            background-color: #262626;
         }
+        details[open] {
+            background-color: #222222;
+        }
+        summary {
+            list-style: none;
+            cursor: pointer;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
         .pos {
             font-weight: bold;
             color: #ff6600;
@@ -85,57 +101,49 @@
             background: #333;
             padding: 4px 8px;
             border-radius: 4px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
+            display: inline-block;
         }
-        /* Botão / Indicador de Parciais */
+
+        /* Botão visual */
         .btn-parciais {
-            background: #262626;
+            background: #2a2a2a;
             border: 1px solid #444;
             color: #ccc;
-            padding: 5px 12px;
+            padding: 5px 10px;
             border-radius: 4px;
             font-size: 0.8rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
             font-weight: 600;
+            text-align: center;
             transition: all 0.2s;
         }
-        .btn-parciais:hover {
+        summary:hover .btn-parciais {
             border-color: #ff6600;
             color: #ff6600;
-            background: #2a1f18;
         }
-        .main-row.expanded .btn-parciais {
+        details[open] .btn-parciais {
             background: #ff6600;
             border-color: #ff6600;
             color: #fff;
         }
-        .arrow-icon {
-            transition: transform 0.2s ease;
-            display: inline-block;
+        details[open] .btn-parciais::after {
+            content: " ▲";
         }
-        .main-row.expanded .arrow-icon {
-            transform: rotate(180deg);
+        details:not([open]) .btn-parciais::after {
+            content: " ▼";
         }
 
-        /* Linha expansível das Parciais */
-        .parciais-row {
-            display: none;
-            background-color: #161616;
-        }
-        .parciais-row.show {
-            display: table-row;
-        }
+        /* Gaveta das Parciais */
         .parciais-container {
-            padding: 15px 25px;
-            background: #171717;
+            padding: 15px 25px 20px 25px;
+            background: #161616;
             border-left: 4px solid #ff6600;
-            border-radius: 0 0 6px 6px;
+            border-top: 1px solid #2d2d2d;
+            min-width: 850px;
+            box-sizing: border-box;
         }
         .parciais-header {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: #ff6600;
@@ -143,13 +151,12 @@
             font-weight: bold;
             display: flex;
             justify-content: space-between;
-            align-items: center;
         }
         .parciais-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            grid-template-columns: repeat(5, 1fr);
             gap: 12px;
-            background: #202020;
+            background: #1e1e1e;
             padding: 12px;
             border-radius: 6px;
             border: 1px solid #2d2d2d;
@@ -180,498 +187,4 @@
         .split-pos {
             font-size: 0.7rem;
             color: #ff6600;
-            margin-top: 2px;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-
-    <header>
-        <h1>Resultados Rally Sprint Balsa Nova 2026</h1>
-        <span class="sub">Clique em qualquer linha para abrir as parciais</span>
-    </header>
-
-    <main>
-        <table>
-            <thead>
-                <tr>
-                    <th>Pos</th>
-                    <th>Nº</th>
-                    <th>Piloto / Navegador</th>
-                    <th>Carro</th>
-                    <th>Equipe</th>
-                    <th>Categoria</th>
-                    <th>Tempo Total</th>
-                    <th style="text-align: right;">Parciais</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- 1º -->
-                <tr class="main-row" onclick="toggleParciais('p1', this)">
-                    <td class="pos">1º</td>
-                    <td>72</td>
-                    <td>Maia / Pontarolo</td>
-                    <td>Fiat Palio</td>
-                    <td>Maia Motorsport</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">50:33.1</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p1" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais por Especial — Maia / Pontarolo (#72)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 50:33.1</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card best">
-                                    <div class="split-name">SS1 (Pinheiral 1)</div>
-                                    <div class="split-time">10:04.2</div>
-                                    <div class="split-pos">1º na SS</div>
-                                </div>
-                                <div class="split-card best">
-                                    <div class="split-name">SS2 (Bugre 1)</div>
-                                    <div class="split-time">12:11.5</div>
-                                    <div class="split-pos">1º na SS</div>
-                                </div>
-                                <div class="split-card best">
-                                    <div class="split-name">SS3 (Pinheiral 2)</div>
-                                    <div class="split-time">10:02.8</div>
-                                    <div class="split-pos">1º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4 (Bugre 2)</div>
-                                    <div class="split-time">12:10.1</div>
-                                    <div class="split-pos">2º na SS</div>
-                                </div>
-                                <div class="split-card best">
-                                    <div class="split-name">SS5 (Power Stage)</div>
-                                    <div class="split-time">06:04.5</div>
-                                    <div class="split-pos">1º na SS</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 2º -->
-                <tr class="main-row" onclick="toggleParciais('p2', this)">
-                    <td class="pos">2º</td>
-                    <td>-</td>
-                    <td>Reis / Furtado</td>
-                    <td>Chevrolet Celta</td>
-                    <td>Fly Competition</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">50:51.0</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p2" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais por Especial — Reis / Furtado</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 50:51.0</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1 (Pinheiral 1)</div>
-                                    <div class="split-time">10:09.1</div>
-                                    <div class="split-pos">2º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2 (Bugre 1)</div>
-                                    <div class="split-time">12:15.3</div>
-                                    <div class="split-pos">2º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3 (Pinheiral 2)</div>
-                                    <div class="split-time">10:06.4</div>
-                                    <div class="split-pos">2º na SS</div>
-                                </div>
-                                <div class="split-card best">
-                                    <div class="split-name">SS4 (Bugre 2)</div>
-                                    <div class="split-time">12:08.5</div>
-                                    <div class="split-pos">1º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5 (Power Stage)</div>
-                                    <div class="split-time">06:11.7</div>
-                                    <div class="split-pos">3º na SS</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 3º -->
-                <tr class="main-row" onclick="toggleParciais('p3', this)">
-                    <td class="pos">3º</td>
-                    <td>-</td>
-                    <td>A. Linzmeyer / C. Boscalo</td>
-                    <td>Peugeot 207</td>
-                    <td>Linzmayer's Team</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">50:53.7</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p3" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais por Especial — A. Linzmeyer / C. Boscalo</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 50:53.7</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1 (Pinheiral 1)</div>
-                                    <div class="split-time">10:11.2</div>
-                                    <div class="split-pos">3º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2 (Bugre 1)</div>
-                                    <div class="split-time">12:16.8</div>
-                                    <div class="split-pos">3º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3 (Pinheiral 2)</div>
-                                    <div class="split-time">10:07.5</div>
-                                    <div class="split-pos">3º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4 (Bugre 2)</div>
-                                    <div class="split-time">12:11.4</div>
-                                    <div class="split-pos">3º na SS</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5 (Power Stage)</div>
-                                    <div class="split-time">06:06.8</div>
-                                    <div class="split-pos">2º na SS</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 4º -->
-                <tr class="main-row" onclick="toggleParciais('p4', this)">
-                    <td class="pos">4º</td>
-                    <td>45</td>
-                    <td>Soares / Casarotto</td>
-                    <td>Peugeot 207</td>
-                    <td>Soares Rally Team</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">51:54.2</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p4" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — Soares / Casarotto (#45)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 51:54.2</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1</div>
-                                    <div class="split-time">10:20.4</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2</div>
-                                    <div class="split-time">12:30.1</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3</div>
-                                    <div class="split-time">10:18.0</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4</div>
-                                    <div class="split-time">12:28.2</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5</div>
-                                    <div class="split-time">06:17.5</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 5º -->
-                <tr class="main-row" onclick="toggleParciais('p5', this)">
-                    <td class="pos">5º</td>
-                    <td>32</td>
-                    <td>Paiva / Santos</td>
-                    <td>Mitsubishi L200 RS</td>
-                    <td>ProMacchina</td>
-                    <td><span class="categoria">RTT</span></td>
-                    <td class="tempo">52:10.8</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p5" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — Paiva / Santos (#32)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 52:10.8</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1</div>
-                                    <div class="split-time">10:23.7</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2</div>
-                                    <div class="split-time">12:35.0</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3</div>
-                                    <div class="split-time">10:21.4</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4</div>
-                                    <div class="split-time">12:31.9</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5</div>
-                                    <div class="split-time">06:18.8</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 6º -->
-                <tr class="main-row" onclick="toggleParciais('p6', this)">
-                    <td class="pos">6º</td>
-                    <td>21</td>
-                    <td>M. Cedraz / G. Rocha</td>
-                    <td>Peugeot 207</td>
-                    <td>Bahia Rally</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">53:43.1</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p6" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — M. Cedraz / G. Rocha (#21)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 53:43.1</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1</div>
-                                    <div class="split-time">10:38.5</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2</div>
-                                    <div class="split-time">12:55.0</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3</div>
-                                    <div class="split-time">10:35.2</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4</div>
-                                    <div class="split-time">12:51.6</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5</div>
-                                    <div class="split-time">06:42.8</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 7º -->
-                <tr class="main-row" onclick="toggleParciais('p7', this)">
-                    <td class="pos">7º</td>
-                    <td>22</td>
-                    <td>Didi / Ruckl Jr</td>
-                    <td>Peugeot 207</td>
-                    <td>-</td>
-                    <td><span class="categoria">4x2 Super</span></td>
-                    <td class="tempo">54:21.5</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p7" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — Didi / Ruckl Jr (#22)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 54:21.5</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1</div>
-                                    <div class="split-time">10:45.0</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2</div>
-                                    <div class="split-time">13:02.1</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3</div>
-                                    <div class="split-time">10:41.3</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4</div>
-                                    <div class="split-time">13:00.6</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5</div>
-                                    <div class="split-time">06:52.5</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 8º -->
-                <tr class="main-row" onclick="toggleParciais('p8', this)">
-                    <td class="pos">8º</td>
-                    <td>29</td>
-                    <td>A. Oliveira / Kravchenco</td>
-                    <td>VW Up TSI</td>
-                    <td>Megaself</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">1:00:25.0</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p8" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — A. Oliveira / Kravchenco (#29)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 1:00:25.0</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1</div>
-                                    <div class="split-time">11:58.2</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2</div>
-                                    <div class="split-time">14:26.4</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3</div>
-                                    <div class="split-time">11:54.1</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4</div>
-                                    <div class="split-time">14:31.0</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5</div>
-                                    <div class="split-time">07:35.3</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- 9º -->
-                <tr class="main-row" onclick="toggleParciais('p9', this)">
-                    <td class="pos">9º</td>
-                    <td>74</td>
-                    <td>T. Osternack / L. Telles</td>
-                    <td>Peugeot 207</td>
-                    <td>ProMacchina</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">1:00:26.9</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p9" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — T. Osternack / L. Telles (#74)</span>
-                                <span style="color: #aaa; font-size: 0.75rem;">Tempo Total: 1:00:26.9</span>
-                            </div>
-                            <div class="parciais-grid">
-                                <div class="split-card">
-                                    <div class="split-name">SS1</div>
-                                    <div class="split-time">11:59.0</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS2</div>
-                                    <div class="split-time">14:27.5</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS3</div>
-                                    <div class="split-time">11:55.2</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS4</div>
-                                    <div class="split-time">14:29.9</div>
-                                </div>
-                                <div class="split-card">
-                                    <div class="split-name">SS5</div>
-                                    <div class="split-time">07:35.3</div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- NC 1 -->
-                <tr class="main-row" onclick="toggleParciais('p_nc1', this)">
-                    <td class="pos-nc">NC</td>
-                    <td>7</td>
-                    <td>Archilla / Teixeira</td>
-                    <td>Renault Sandero RS</td>
-                    <td>Octanas Motorsport</td>
-                    <td><span class="categoria">4x2 Pró</span></td>
-                    <td class="tempo">NC</td>
-                    <td style="text-align: right;">
-                        <button class="btn-parciais">
-                            <span>Parciais</span> <span class="arrow-icon">▼</span>
-                        </button>
-                    </td>
-                </tr>
-                <tr id="p_nc1" class="parciais-row">
-                    <td colspan="8">
-                        <div class="parciais-container">
-                            <div class="parciais-header">
-                                <span>Tempos Parciais — Archilla / Teixeira (#7)</span>
-                                <span style="color: #ff4444; font-size: 0
+            margin
