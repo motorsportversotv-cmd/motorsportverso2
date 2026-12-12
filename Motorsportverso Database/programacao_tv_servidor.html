@@ -176,6 +176,21 @@
             background-color: #29292e;
         }
 
+        .local-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bandeira-pais {
+            width: 22px;
+            height: 15px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+        }
+
         .canal-tag {
             background-color: #04d361;
             color: #121214;
@@ -270,7 +285,7 @@
                 </div>
                 <div class="form-group">
                     <label for="inputCircuito">Circuito / Local</label>
-                    <input type="text" id="inputCircuito" placeholder="Ex: Interlagos, Monza" required>
+                    <input type="text" id="inputCircuito" placeholder="Ex: Interlagos, Monza, Uruguay" required>
                 </div>
                 <div class="form-group">
                     <label for="inputData">Data</label>
@@ -339,6 +354,159 @@
     <script>
         const URL_SHEETDB = "https://sheetdb.io/api/v1/iu6bb038dba2o";
         let listaDadosGlobal = [];
+
+        // Chave = termo no circuito/local (sem acentos, minúsculo) -> { code: 'iso2', nome: 'País' }
+        const MAPA_PAISES = {
+            // Brasil
+            "brasil": { code: "br", nome: "Brasil" },
+            "brazil": { code: "br", nome: "Brasil" },
+            "brasilia": { code: "br", nome: "Brasil" },
+            "interlagos": { code: "br", nome: "Brasil" },
+            "sao paulo": { code: "br", nome: "Brasil" },
+            "curitiba": { code: "br", nome: "Brasil" },
+            "balsa nova": { code: "br", nome: "Brasil" },
+            "serra do rio do rastro": { code: "br", nome: "Brasil" },
+            "goiania": { code: "br", nome: "Brasil" },
+            "taruma": { code: "br", nome: "Brasil" },
+            "velociita": { code: "br", nome: "Brasil" },
+            "cascavel": { code: "br", nome: "Brasil" },
+
+            // Uruguai
+            "uruguay": { code: "uy", nome: "Uruguai" },
+            "uruguai": { code: "uy", nome: "Uruguai" },
+            "punta del este": { code: "uy", nome: "Uruguai" },
+            "montevideo": { code: "uy", nome: "Uruguai" },
+
+            // Argentina
+            "argentina": { code: "ar", nome: "Argentina" },
+            "buenos aires": { code: "ar", nome: "Argentina" },
+            "termas de rio hondo": { code: "ar", nome: "Argentina" },
+
+            // Chile / Paraguai / Bolívia / Peru / Colômbia
+            "chile": { code: "cl", nome: "Chile" },
+            "paraguay": { code: "py", nome: "Paraguai" },
+            "paraguai": { code: "py", nome: "Paraguai" },
+            "bolivia": { code: "bo", nome: "Bolívia" },
+            "peru": { code: "pe", nome: "Peru" },
+            "colombia": { code: "co", nome: "Colômbia" },
+
+            // EUA / México / Canadá
+            "estados unidos": { code: "us", nome: "Estados Unidos" },
+            "usa": { code: "us", nome: "Estados Unidos" },
+            "united states": { code: "us", nome: "Estados Unidos" },
+            "daytona": { code: "us", nome: "Estados Unidos" },
+            "sebring": { code: "us", nome: "Estados Unidos" },
+            "indianapolis": { code: "us", nome: "Estados Unidos" },
+            "austin": { code: "us", nome: "Estados Unidos" },
+            "miami": { code: "us", nome: "Estados Unidos" },
+            "las vegas": { code: "us", nome: "Estados Unidos" },
+            "mexico": { code: "mx", nome: "México" },
+            "canada": { code: "ca", nome: "Canadá" },
+            "montreal": { code: "ca", nome: "Canadá" },
+
+            // Europa
+            "italia": { code: "it", nome: "Itália" },
+            "italy": { code: "it", nome: "Itália" },
+            "monza": { code: "it", nome: "Itália" },
+            "imola": { code: "it", nome: "Itália" },
+            "mugello": { code: "it", nome: "Itália" },
+            "franca": { code: "fr", nome: "França" },
+            "france": { code: "fr", nome: "França" },
+            "le mans": { code: "fr", nome: "França" },
+            "spa": { code: "be", nome: "Bélgica" },
+            "belgica": { code: "be", nome: "Bélgica" },
+            "belgium": { code: "be", nome: "Bélgica" },
+            "alemanha": { code: "de", nome: "Alemanha" },
+            "germany": { code: "de", nome: "Alemanha" },
+            "nurburgring": { code: "de", nome: "Alemanha" },
+            "hockenheim": { code: "de", nome: "Alemanha" },
+            "reino unido": { code: "gb", nome: "Reino Unido" },
+            "uk": { code: "gb", nome: "Reino Unido" },
+            "silverstone": { code: "gb", nome: "Reino Unido" },
+            "espanha": { code: "es", nome: "Espanha" },
+            "spain": { code: "es", nome: "Espanha" },
+            "barcelona": { code: "es", nome: "Espanha" },
+            "portugal": { code: "pt", nome: "Portugal" },
+            "algarve": { code: "pt", nome: "Portugal" },
+            "portimao": { code: "pt", nome: "Portugal" },
+            "monaco": { code: "mc", nome: "Mônaco" },
+            "austria": { code: "at", nome: "Áustria" },
+            "spielberg": { code: "at", nome: "Áustria" },
+            "holanda": { code: "nl", nome: "Países Baixos" },
+            "netherlands": { code: "nl", nome: "Países Baixos" },
+            "zandvoort": { code: "nl", nome: "Países Baixos" },
+            "hungria": { code: "hu", nome: "Hungria" },
+            "finlandia": { code: "fi", nome: "Finlândia" },
+            "suecia": { code: "se", nome: "Suécia" },
+
+            // Oriente Médio / Ásia / Oceania
+            "arabia saudita": { code: "sa", nome: "Arábia Saudita" },
+            "jeddah": { code: "sa", nome: "Arábia Saudita" },
+            "qatar": { code: "qa", nome: "Catar" },
+            "catar": { code: "qa", nome: "Catar" },
+            "bahrein": { code: "bh", nome: "Bahrein" },
+            "bahrain": { code: "bh", nome: "Bahrein" },
+            "abu dhabi": { code: "ae", nome: "Emirados Árabes Unidos" },
+            "japao": { code: "jp", nome: "Japão" },
+            "japan": { code: "jp", nome: "Japão" },
+            "suzuka": { code: "jp", nome: "Japão" },
+            "fuji": { code: "jp", nome: "Japão" },
+            "china": { code: "cn", nome: "China" },
+            "xangai": { code: "cn", nome: "China" },
+            "shanghai": { code: "cn", nome: "China" },
+            "australia": { code: "au", nome: "Austrália" },
+            "melbourne": { code: "au", nome: "Austrália" },
+            "bathurst": { code: "au", nome: "Austrália" }
+        };
+
+        function normalizarTexto(texto) {
+            return String(texto || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function obterPaisDaBandeira(circuito) {
+            const limpo = normalizarTexto(circuito);
+            if (!limpo) return null;
+
+            // 1. Correspondência exata
+            if (MAPA_PAISES[limpo]) return MAPA_PAISES[limpo];
+
+            // 2. Busca por palavra/trecho contido no circuito/local
+            for (const chave of Object.keys(MAPA_PAISES)) {
+                const regex = new RegExp(`(^|\\b|[^a-z])${chave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b|[^a-z]|$)`, 'i');
+                if (regex.test(limpo)) {
+                    return MAPA_PAISES[chave];
+                }
+            }
+
+            return null;
+        }
+
+        function renderizarCircuitoComBandeira(circuito) {
+            const textoCircuito = circuito || '';
+            const pais = obterPaisDaBandeira(textoCircuito);
+
+            if (!pais) {
+                return `<span>${textoCircuito}</span>`;
+            }
+
+            const urlBandeira = `https://flagcdn.com/w40/${pais.code}.png`;
+            return `
+                <span class="local-cell">
+                    <img
+                        src="${urlBandeira}"
+                        alt="Bandeira de ${pais.nome}"
+                        title="${pais.nome}"
+                        class="bandeira-pais"
+                        loading="lazy"
+                    >
+                    <span>${textoCircuito}</span>
+                </span>
+            `;
+        }
 
         function atualizarStatus(cor, texto) {
             const statusDot = document.getElementById('statusDot');
@@ -433,7 +601,6 @@
             tabela.innerHTML = '<tr><td colspan="10" style="text-align:center; color: #a8a8b3;">Carregando dados do servidor...</td></tr>';
 
             try {
-                // Adiciona um timeout de 8 segundos para evitar travamentos eternos
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -462,8 +629,8 @@
                     dados.forEach((evento, index) => {
                         const horaFormatada = excelTimeToHHMM(evento.hora);
                         const dataFormatada = excelDateToDMY(evento.data);
-                        
-                        // Mapeamento flexível caso a coluna na planilha esteja com L maiúsculo ou minúsculo
+                        const circuitoHtml = renderizarCircuitoComBandeira(evento.circuito);
+
                         const rawLink1 = evento.link1 || evento.Link1 || '';
                         const rawLink2 = evento.link2 || evento.Link2 || '';
 
@@ -484,7 +651,7 @@
                             <td>${horaFormatada}</td>
                             <td><strong>${evento.evento || ''}</strong></td>
                             <td>${evento.categoria || ''}</td>
-                            <td>${evento.circuito || ''}</td>
+                            <td>${circuitoHtml}</td>
                             <td>${dataFormatada}</td>
                             <td><span class="canal-tag">${evento.canal || ''}</span></td>
                             <td>${htmlLink1}</td>
