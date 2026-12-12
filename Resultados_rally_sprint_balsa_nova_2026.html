@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resultados Rally Sprint Balsa Nova 2026</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             line-height: 1.6;
@@ -45,7 +48,7 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
             overflow-x: auto;
         }
-        
+
         /* Cabeçalho da Tabela */
         .table-header, .row-summary {
             display: grid;
@@ -65,7 +68,7 @@
             border-bottom: 1px solid #333;
         }
 
-        /* Estilo do Accordion Nativo (Sem JS) */
+        /* Estilo do Accordion Nativo */
         details {
             border-bottom: 1px solid #333;
             transition: background-color 0.2s;
@@ -140,7 +143,6 @@
             border-left: 4px solid #ff6600;
             border-top: 1px solid #2d2d2d;
             min-width: 850px;
-            box-sizing: border-box;
         }
         .parciais-header {
             font-size: 0.82rem;
@@ -151,6 +153,8 @@
             font-weight: bold;
             display: flex;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         .parciais-grid {
             display: grid;
@@ -184,11 +188,61 @@
             font-weight: bold;
             color: #f4f4f9;
         }
+        .split-speed {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #00d2ff;
+            margin-top: 3px;
+            font-weight: 600;
+        }
         .split-pos {
             font-size: 0.7rem;
             color: #ff6600;
             margin-top: 2px;
             font-weight: bold;
+        }
+
+        /* Gráfico das Especiais */
+        .grafico-box {
+            margin-top: 14px;
+            background: #1e1e1e;
+            border: 1px solid #2d2d2d;
+            border-radius: 6px;
+            padding: 12px 14px;
+        }
+        .grafico-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.78rem;
+            color: #bbb;
+        }
+        .grafico-modo-btn {
+            background: #2a2a2a;
+            color: #f4f4f9;
+            border: 1px solid #444;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .grafico-modo-btn:hover {
+            border-color: #ff6600;
+            color: #ff6600;
+        }
+        .grafico-svg-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        .grafico-svg-wrap svg {
+            width: 100%;
+            min-width: 680px;
+            height: 175px;
+            display: block;
         }
     </style>
 </head>
@@ -196,7 +250,7 @@
 
     <header>
         <h1>Resultados Rally Sprint Balsa Nova 2026</h1>
-        <span class="sub">Clique em qualquer piloto para ver as parciais</span>
+        <span class="sub">Clique em qualquer piloto para ver as parciais, médias e gráfico</span>
     </header>
 
     <main>
@@ -211,7 +265,7 @@
             <div style="text-align: right;">Parciais</div>
         </div>
 
-        <!-- 1º (Aberto por padrão com o atributo "open") -->
+        <!-- 1º -->
         <details open>
             <summary class="row-summary">
                 <div class="pos">1º</div>
@@ -226,6 +280,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Maia / Pontarolo (#72)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 50:33.1</span>
                 </div>
                 <div class="parciais-grid">
@@ -273,6 +328,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Reis / Furtado</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 50:51.0</span>
                 </div>
                 <div class="parciais-grid">
@@ -320,6 +376,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — A. Linzmeyer / C. Boscalo</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 50:53.7</span>
                 </div>
                 <div class="parciais-grid">
@@ -367,6 +424,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Soares / Casarotto (#45)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 51:54.2</span>
                 </div>
                 <div class="parciais-grid">
@@ -394,6 +452,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Paiva / Santos (#32)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 52:10.8</span>
                 </div>
                 <div class="parciais-grid">
@@ -421,6 +480,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — M. Cedraz / G. Rocha (#21)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 53:43.1</span>
                 </div>
                 <div class="parciais-grid">
@@ -448,6 +508,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Didi / Ruckl Jr (#22)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 54:21.5</span>
                 </div>
                 <div class="parciais-grid">
@@ -475,6 +536,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — A. Oliveira / Kravchenco (#29)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 1:00:25.0</span>
                 </div>
                 <div class="parciais-grid">
@@ -502,6 +564,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — T. Osternack / L. Telles (#74)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #aaa;">Total: 1:00:26.9</span>
                 </div>
                 <div class="parciais-grid">
@@ -529,6 +592,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Archilla / Teixeira (#7)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #ff4444;">Não Completou (NC)</span>
                 </div>
                 <div class="parciais-grid">
@@ -556,6 +620,7 @@
             <div class="parciais-container">
                 <div class="parciais-header">
                     <span>Tempos Parciais — Sada / Oliveira Filho (#10)</span>
+                    <span class="info-media-geral" style="color: #00d2ff;"></span>
                     <span style="color: #ff4444;">Não Completou (NC)</span>
                 </div>
                 <div class="parciais-grid">
@@ -569,6 +634,231 @@
         </details>
 
     </main>
+
+    <script>
+        // Quilometragem de cada especial em km (ajuste conforme a metragem oficial do rali)
+        const DISTANCIAS_SS = [14.2, 16.8, 14.2, 16.8, 8.5];
+
+        function parseTempoParaSegundos(textoTempo) {
+            if (!textoTempo) return null;
+            const limpo = textoTempo.trim();
+            if (/^(dnf|-|nc)$/i.test(limpo)) return null;
+
+            const partes = limpo.split(':');
+            if (partes.length === 2) {
+                const min = parseFloat(partes[0]);
+                const seg = parseFloat(partes[1]);
+                if (!isNaN(min) && !isNaN(seg)) return min * 60 + seg;
+            } else if (partes.length === 3) {
+                const h = parseFloat(partes[0]);
+                const min = parseFloat(partes[1]);
+                const seg = parseFloat(partes[2]);
+                if (!isNaN(h) && !isNaN(min) && !isNaN(seg)) return h * 3600 + min * 60 + seg;
+            }
+            return null;
+        }
+
+        function calcularVelocidadeMediaKmh(km, segundos) {
+            if (!km || !segundos || segundos <= 0) return null;
+            const horas = segundos / 3600;
+            return km / horas;
+        }
+
+        function criarGraficoSVG(pontos, modo) {
+            const width = 760;
+            const height = 175;
+            const padLeft = 48;
+            const padRight = 24;
+            const padTop = 22;
+            const padBottom = 30;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const validos = pontos.filter(p => p.valor !== null);
+            if (validos.length === 0) {
+                return `<div style="color:#888; font-size:0.8rem; padding:10px 0;">Sem dados válidos para plotar gráfico.</div>`;
+            }
+
+            let minVal = Math.min(...validos.map(p => p.valor));
+            let maxVal = Math.max(...validos.map(p => p.valor));
+            if (minVal === maxVal) {
+                minVal = minVal * 0.95;
+                maxVal = maxVal * 1.05;
+            } else {
+                const margem = (maxVal - minVal) * 0.15;
+                minVal = Math.max(0, minVal - margem);
+                maxVal = maxVal + margem;
+            }
+
+            const getX = (idx) => {
+                if (pontos.length === 1) return padLeft + plotW / 2;
+                return padLeft + (idx / (pontos.length - 1)) * plotW;
+            };
+
+            const getY = (val) => {
+                const ratio = (val - minVal) / (maxVal - minVal);
+                return padTop + plotH - (ratio * plotH);
+            };
+
+            // Linhas de grade horizontais
+            let gridLines = '';
+            const passos = 4;
+            for (let i = 0; i <= passos; i++) {
+                const y = padTop + (i / passos) * plotH;
+                const valRef = maxVal - (i / passos) * (maxVal - minVal);
+                const labelY = modo === 'velocidade'
+                    ? `${valRef.toFixed(0)} km/h`
+                    : `${Math.round(valRef)}s`;
+                gridLines += `
+                    <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="#2d2d2d" stroke-width="1" />
+                    <text x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" fill="#888" font-size="10" text-anchor="end">${labelY}</text>
+                `;
+            }
+
+            // Monta polyline apenas com segmentos válidos
+            let polylineParts = [];
+            let atualSegmento = [];
+            pontos.forEach((p, i) => {
+                if (p.valor !== null) {
+                    atualSegmento.push(`${getX(i).toFixed(1)},${getY(p.valor).toFixed(1)}`);
+                } else if (atualSegmento.length > 0) {
+                    polylineParts.push(atualSegmento.join(' '));
+                    atualSegmento = [];
+                }
+            });
+            if (atualSegmento.length > 0) polylineParts.push(atualSegmento.join(' '));
+
+            const polylinesHtml = polylineParts
+                .map(pts => `<polyline fill="none" stroke="${modo === 'velocidade' ? '#00d2ff' : '#ff6600'}" stroke-width="2.5" points="${pts}" />`)
+                .join('');
+
+            let pontosHtml = '';
+            pontos.forEach((p, i) => {
+                const x = getX(i);
+                const labelX = `SS${i + 1}`;
+                pontosHtml += `<text x="${x.toFixed(1)}" y="${height - 10}" fill="#aaa" font-size="11" text-anchor="middle">${labelX}</text>`;
+
+                if (p.valor !== null) {
+                    const y = getY(p.valor);
+                    const corPonto = modo === 'velocidade' ? '#00d2ff' : '#ff6600';
+                    const textoPonto = modo === 'velocidade'
+                        ? `${p.valor.toFixed(1)}`
+                        : `${p.valor.toFixed(1)}s`;
+                    pontosHtml += `
+                        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${corPonto}" stroke="#161616" stroke-width="1.5" />
+                        <text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" fill="#f4f4f9" font-size="10" font-weight="bold" text-anchor="middle">${textoPonto}</text>
+                    `;
+                }
+            });
+
+            return `
+                <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico das especiais">
+                    ${gridLines}
+                    ${polylinesHtml}
+                    ${pontosHtml}
+                </svg>
+            `;
+        }
+
+        function inicializarParciaisEGraficos() {
+            const containers = document.querySelectorAll('.parciais-container');
+
+            containers.forEach((container) => {
+                const cards = container.querySelectorAll('.split-card');
+                let somaKmValidos = 0;
+                let somaSegundosValidos = 0;
+                const dadosEspeciais = [];
+
+                cards.forEach((card, idx) => {
+                    const km = DISTANCIAS_SS[idx] || 12.0;
+                    const timeEl = card.querySelector('.split-time');
+                    const textoTempo = timeEl ? timeEl.textContent : '';
+                    const segundos = parseTempoParaSegundos(textoTempo);
+                    const vm = calcularVelocidadeMediaKmh(km, segundos);
+
+                    // Adiciona linha de velocidade média dentro do card
+                    let speedEl = card.querySelector('.split-speed');
+                    if (!speedEl) {
+                        speedEl = document.createElement('div');
+                        speedEl.className = 'split-speed';
+                        card.appendChild(speedEl);
+                    }
+
+                    if (vm !== null) {
+                        speedEl.textContent = `VM: ${vm.toFixed(1)} km/h (${km.toFixed(1)} km)`;
+                        somaKmValidos += km;
+                        somaSegundosValidos += segundos;
+                    } else {
+                        speedEl.textContent = `VM: — (${km.toFixed(1)} km)`;
+                    }
+
+                    dadosEspeciais.push({
+                        ss: `SS${idx + 1}`,
+                        segundos,
+                        vm
+                    });
+                });
+
+                // Velocidade média geral das especiais concluídas do piloto
+                const mediaGeralEl = container.querySelector('.info-media-geral');
+                const vmGeral = calcularVelocidadeMediaKmh(somaKmValidos, somaSegundosValidos);
+                if (mediaGeralEl) {
+                    mediaGeralEl.textContent = vmGeral !== null
+                        ? `Média nas SS: ${vmGeral.toFixed(1)} km/h (${somaKmValidos.toFixed(1)} km)`
+                        : 'Média nas SS: —';
+                }
+
+                // Cria caixa do gráfico se ainda não existir
+                if (!container.querySelector('.grafico-box')) {
+                    const graficoBox = document.createElement('div');
+                    graficoBox.className = 'grafico-box';
+                    graficoBox.dataset.modo = 'velocidade';
+
+                    graficoBox.innerHTML = `
+                        <div class="grafico-topo">
+                            <span class="grafico-titulo"><strong>Gráfico:</strong> Velocidade Média (km/h) por Especial</span>
+                            <button type="button" class="grafico-modo-btn">Ver Tempo (s)</button>
+                        </div>
+                        <div class="grafico-svg-wrap"></div>
+                    `;
+
+                    const svgWrap = graficoBox.querySelector('.grafico-svg-wrap');
+                    const btnModo = graficoBox.querySelector('.grafico-modo-btn');
+                    const tituloEl = graficoBox.querySelector('.grafico-titulo');
+
+                    function renderizar() {
+                        const modoAtual = graficoBox.dataset.modo;
+                        if (modoAtual === 'velocidade') {
+                            tituloEl.innerHTML = '<strong>Gráfico:</strong> Velocidade Média (km/h) por Especial';
+                            btnModo.textContent = 'Ver Tempo (s)';
+                            svgWrap.innerHTML = criarGraficoSVG(
+                                dadosEspeciais.map(d => ({ valor: d.vm })),
+                                'velocidade'
+                            );
+                        } else {
+                            tituloEl.innerHTML = '<strong>Gráfico:</strong> Tempo em Segundos (s) por Especial';
+                            btnModo.textContent = 'Ver Vel. Média (km/h)';
+                            svgWrap.innerHTML = criarGraficoSVG(
+                                dadosEspeciais.map(d => ({ valor: d.segundos })),
+                                'tempo'
+                            );
+                        }
+                    }
+
+                    btnModo.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        graficoBox.dataset.modo = graficoBox.dataset.modo === 'velocidade' ? 'tempo' : 'velocidade';
+                        renderizar();
+                    });
+
+                    renderizar();
+                    container.appendChild(graficoBox);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', inicializarParciaisEGraficos);
+    </script>
 
 </body>
 </html>
