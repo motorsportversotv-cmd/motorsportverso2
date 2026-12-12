@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +32,7 @@
             font-size: 1.8rem;
         }
 
-        /* Status da Telemetria */
+        /* Estado da Ligação */
         .status-badge {
             display: flex;
             align-items: center;
@@ -44,6 +44,7 @@
             border: 1px solid #29292e;
             cursor: pointer;
             transition: border-color 0.2s;
+            white-space: nowrap;
         }
 
         .status-badge:hover {
@@ -57,6 +58,7 @@
             background-color: #f1c40f;
             box-shadow: 0 0 8px #f1c40f;
             transition: all 0.3s ease;
+            flex-shrink: 0;
         }
 
         /* Navegação */
@@ -76,7 +78,7 @@
             color: #04d361;
         }
 
-        /* Formulário de Cadastro */
+        /* Formulário de Registo */
         .form-container {
             background-color: #202024;
             border-radius: 8px;
@@ -254,9 +256,9 @@
 
     <header>
         <h1>Motorsportverso Database</h1>
-        <div class="status-badge" onclick="carregarProgramacao()" title="Clique para atualizar a conexão">
+        <div class="status-badge" onclick="carregarProgramacao()" title="Clique para atualizar a ligação">
             <div id="statusDot" class="status-dot"></div>
-            <span id="statusText">Conectando à Planilha...</span>
+            <span id="statusText">A ligar à folha...</span>
         </div>
     </header>
 
@@ -268,7 +270,7 @@
     </nav>
 
     <section class="form-container">
-        <h2 id="formTitle">Adicionar Novo Evento / Transmissão (Direto na Planilha)</h2>
+        <h2 id="formTitle">Adicionar Novo Evento / Transmissão (Direto na Folha)</h2>
         <form id="formNovoEvento">
             <input type="hidden" id="editIndex">
             <div class="form-grid">
@@ -286,7 +288,7 @@
                 </div>
                 <div class="form-group">
                     <label for="inputCircuito">Circuito / Local</label>
-                    <input type="text" id="inputCircuito" placeholder="Ex: Interlagos, Monza, Uruguay" required>
+                    <input type="text" id="inputCircuito" placeholder="Ex: Interlagos, Monza, Sepang" required>
                 </div>
                 <div class="form-group">
                     <label for="inputData">Data</label>
@@ -323,7 +325,7 @@
                 </div>
             </div>
             <br>
-            <button type="submit" id="btnSubmit" class="btn-cadastrar">Salvar na Planilha</button>
+            <button type="submit" id="btnSubmit" class="btn-cadastrar">Guardar na Folha</button>
             <button type="button" id="btnCancelar" class="btn-cadastrar btn-cancelar" onclick="cancelarEdicao()">Cancelar Edição</button>
         </form>
     </section>
@@ -347,7 +349,7 @@
                 </tr>
             </thead>
             <tbody id="tabelaProgramacao">
-                <tr><td colspan="10" style="text-align:center; color: #a8a8b3;">Carregando dados do servidor...</td></tr>
+                <tr><td colspan="10" style="text-align:center; color: #a8a8b3;">A carregar dados do servidor...</td></tr>
             </tbody>
         </table>
     </main>
@@ -420,7 +422,7 @@
             "portugal": { code: "pt", nome: "Portugal" },
             "algarve": { code: "pt", nome: "Portugal" },
             "portimao": { code: "pt", nome: "Portugal" },
-            "monaco": { code: "mc", nome: "Mônaco" },
+            "monaco": { code: "mc", nome: "Mónaco" },
             "austria": { code: "at", nome: "Áustria" },
             "spielberg": { code: "at", nome: "Áustria" },
             "holanda": { code: "nl", nome: "Países Baixos" },
@@ -467,7 +469,7 @@
             if (MAPA_PAISES[limpo]) return MAPA_PAISES[limpo];
 
             for (const chave of Object.keys(MAPA_PAISES)) {
-                const regex = new RegExp(`(^|\\b|[^a-z])${chave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b\vert{}[^a-z]\vert{}$)`, 'i');
+                const regex = new RegExp(`(^|\\b|[^a-z])${chave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b|[^a-z]|$)`, 'i');
                 if (regex.test(limpo)) {
                     return MAPA_PAISES[chave];
                 }
@@ -480,7 +482,10 @@
             const pais = obterPaisDaBandeira(textoCircuito);
 
             if (!pais) {
-                return `<span>${textoCircuito}</span>`; }  const urlBandeira = `https://flagcdn.com/w40/${pais.code}.png`;
+                return `<span>${textoCircuito}</span>`;
+            }
+
+            const urlBandeira = `https://flagcdn.com/w40/${pais.code}.png`;
             return `
                 <span class="local-cell">
                     <img
@@ -488,7 +493,6 @@
                         alt="Bandeira de ${pais.nome}"
                         title="${pais.nome}"
                         class="bandeira-pais"
-                        loading="lazy"
                     >
                     <span>${textoCircuito}</span>
                 </span>
@@ -500,12 +504,34 @@
             const statusText = document.getElementById('statusText');
             if (statusDot && statusText) {
                 statusDot.style.backgroundColor = cor;
-                statusDot.style.boxShadow = `0 0 8px ${cor}`; statusText.innerText = texto; } }  function excelDateToInputFormat(serial) { if (!serial) return ''; if (!isNaN(serial)) { const utc_days = Math.floor(serial - 25569); const dateObj = new Date(utc_days * 86400 * 1000); const year = dateObj.getUTCFullYear(); const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0'); const day = String(dateObj.getUTCDate()).padStart(2, '0'); return `${year}-${month}-${day}`;
+                statusDot.style.boxShadow = `0 0 8px ${cor}`;
+                statusText.innerText = texto;
+            }
+        }
+
+        function excelDateToInputFormat(serial) {
+            if (!serial) return '';
+            if (!isNaN(serial)) {
+                const utc_days = Math.floor(serial - 25569);
+                const dateObj = new Date(utc_days * 86400 * 1000);
+                const year = dateObj.getUTCFullYear();
+                const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+                const day = String(dateObj.getUTCDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
             }
             if (typeof serial === 'string' && serial.includes('-')) return serial;
             if (typeof serial === 'string' && serial.includes('/')) {
                 const p = serial.split('/');
-                if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`; } return ''; }  function excelDateToDMY(serial) { if (!serial \vert{}\vert{} isNaN(serial)) { if (typeof serial === 'string' && serial.includes('-')) { const partes = serial.split('-'); if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+                if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`;
+            }
+            return '';
+        }
+
+        function excelDateToDMY(serial) {
+            if (!serial || isNaN(serial)) {
+                if (typeof serial === 'string' && serial.includes('-')) {
+                    const partes = serial.split('-');
+                    if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
                 }
                 return serial || '';
             }
@@ -514,7 +540,27 @@
             const day = String(dateObj.getUTCDate()).padStart(2, '0');
             const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
             const year = dateObj.getUTCFullYear();
-            return `${day}/${month}/${year}`; }  function excelTimeToHHMM(excelTime) { if (typeof excelTime === 'number' \vert{}\vert{} (!isNaN(excelTime) && excelTime !== '')) { const num = Number(excelTime); const totalMinutes = Math.round(num * 24 * 60); const hours = String(Math.floor(totalMinutes / 60) \% 24).padStart(2, '0'); const minutes = String(totalMinutes \% 60).padStart(2, '0'); return `${hours}:${minutes}`; } return excelTime \vert{}\vert{} ''; }  function parseDataParaComparacao(dataStr) { if (!dataStr) return 0; if (!isNaN(dataStr)) return Number(dataStr); if (typeof dataStr === 'string' && dataStr.includes('-')) return dataStr; if (typeof dataStr === 'string' && dataStr.includes('/')) { const p = dataStr.split('/'); if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`;
+            return `${day}/${month}/${year}`;
+        }
+
+        function excelTimeToHHMM(excelTime) {
+            if (typeof excelTime === 'number' || (!isNaN(excelTime) && excelTime !== '')) {
+                const num = Number(excelTime);
+                const totalMinutes = Math.round(num * 24 * 60);
+                const hours = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0');
+                const minutes = String(totalMinutes % 60).padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+            return excelTime || '';
+        }
+
+        function parseDataParaComparacao(dataStr) {
+            if (!dataStr) return 0;
+            if (!isNaN(dataStr)) return Number(dataStr);
+            if (typeof dataStr === 'string' && dataStr.includes('-')) return dataStr;
+            if (typeof dataStr === 'string' && dataStr.includes('/')) {
+                const p = dataStr.split('/');
+                if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`;
             }
             return String(dataStr);
         }
@@ -539,199 +585,3 @@
             }
             return trimmed;
         }
-
-        async function carregarProgramacao() {
-            const tabela = document.getElementById('tabelaProgramacao');
-            atualizarStatus('#f1c40f', 'Conectando à Planilha...');
-            tabela.innerHTML = '<tr><td colspan="10" style="text-align:center; color: #a8a8b3;">Carregando dados do servidor...</td></tr>';
-
-            try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-                const response = await fetch(URL_SHEETDB, { signal: controller.signal });
-                clearTimeout(timeoutId);
-
-                if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`);
-
-                const dados = await response.json();
-                tabela.innerHTML = '';
-
-                if (!Array.isArray(dados) || dados.length === 0) {
-                    tabela.innerHTML = '<tr><td colspan="10" style="text-align:center;">Nenhum evento agendado na planilha.</td></tr>';
-                    listaDadosGlobal = [];
-                } else {
-                    dados.sort((a, b) => {
-                        const dataA = parseDataParaComparacao(a.data);
-                        const dataB = parseDataParaComparacao(b.data);
-                        if (dataA < dataB) return -1;
-                        if (dataA > dataB) return 1;
-                        return parseHoraParaMinutos(a.hora) - parseHoraParaMinutos(b.hora);
-                    });
-
-                    listaDadosGlobal = dados;
-
-                    dados.forEach((evento, index) => {
-                        const horaFormatada = excelTimeToHHMM(evento.hora);
-                        const dataFormatada = excelDateToDMY(evento.data);
-                        const circuitoHtml = renderizarCircuitoComBandeira(evento.circuito);
-
-                        const rawLink1 = evento.link1 || evento.Link1 || '';
-                        const rawLink2 = evento.link2 || evento.Link2 || '';
-
-                        const link1 = formatarUrl(rawLink1);
-                        const link2 = formatarUrl(rawLink2);
-
-                        const htmlLink1 = link1
-                            ? `<a href="${link1}" target="_blank" rel="noopener noreferrer" class="btn-link-abrir">🌐 Abrir Link 1</a>`
-                            : `<span style="color: #666; font-size: 0.8rem;">—</span>`;
-
-                        const htmlLink2 = link2
-                            ? `<a href="${link2}" target="_blank" rel="noopener noreferrer" class="btn-link-abrir secundario">🌐 Abrir Link 2</a>`
-                            : `<span style="color: #666; font-size: 0.8rem;">—</span>`;
-
-                        const linha = document.createElement('tr');
-                        linha.innerHTML = `
-                            <td>#${index + 1}</td>
-                            <td>${horaFormatada}</td>
-                            <td><strong>${evento.evento || ''}</strong></td>
-                            <td>${evento.categoria || ''}</td>
-                            <td>${circuitoHtml}</td>
-                            <td>${dataFormatada}</td>
-                            <td><span class="canal-tag">${evento.canal || ''}</span></td>
-                            <td>${htmlLink1}</td>
-                            <td>${htmlLink2}</td>
-                            <td>
-                                <button class="btn-acao btn-editar" onclick="prepararEdicao(${index})">Editar</button>
-                                <button class="btn-acao btn-excluir" onclick="excluirEvento(${index})">Excluir</button>
-                            </td>
-                        `;
-                        tabela.appendChild(linha);
-                    });
-                }
-
-                atualizarStatus('#04d361', 'Planilha Conectada');
-            } catch (error) {
-                console.error('Erro ao ler planilha:', error);
-                atualizarStatus('#ff4444', 'Erro de Conexão');
-                tabela.innerHTML = `<tr><td colspan="10" style="text-align:center; color: #ff4444;">Erro ao carregar dados. Verifique se está usando um servidor local (Live Server) ou clique no status acima para tentar novamente.</td></tr>`;
-            }
-        }
-
-        document.getElementById('formNovoEvento').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const btn = document.getElementById('btnSubmit');
-            const editIndex = document.getElementById('editIndex').value;
-
-            const horaVal = document.getElementById('inputHora').value;
-            const eventoVal = document.getElementById('inputNome').value;
-            const categoriaVal = document.getElementById('inputCategoria').value;
-            const circuitoVal = document.getElementById('inputCircuito').value;
-            const dataVal = document.getElementById('inputData').value;
-            const canalVal = document.getElementById('inputCanal').value;
-            const link1Val = formatarUrl(document.getElementById('inputLink1').value);
-            const link2Val = formatarUrl(document.getElementById('inputLink2').value);
-
-            btn.innerText = "Gravando na planilha...";
-            btn.disabled = true;
-
-            if (editIndex === "") {
-                const novoEvento = {
-                    data: [{
-                        hora: horaVal,
-                        evento: eventoVal,
-                        categoria: categoriaVal,
-                        circuito: circuitoVal,
-                        data: dataVal,
-                        canal: canalVal,
-                        Link1: link1Val,
-                        Link2: link2Val
-                    }]
-                };
-
-                fetch(URL_SHEETDB, {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                    body: JSON.stringify(novoEvento)
-                })
-                .then(res => res.json())
-                .then(resposta => {
-                    if (resposta.created) {
-                        alert('Transmissão salva com sucesso!');
-                        document.getElementById('formNovoEvento').reset();
-                        carregarProgramacao();
-                    } else {
-                        alert('Erro ao criar registro.');
-                    }
-                })
-                .catch(() => alert('Erro de comunicação.'))
-                .finally(() => { btn.innerText = "Salvar na Planilha"; btn.disabled = false; });
-
-            } else {
-                const itemOriginal = listaDadosGlobal[editIndex];
-                const urlUpdate = `${URL_SHEETDB}/evento/${encodeURIComponent(itemOriginal.evento)}`;
-
-                const dadosAtualizados = {
-                    data: {
-                        hora: horaVal,
-                        evento: eventoVal,
-                        categoria: categoriaVal,
-                        circuito: circuitoVal,
-                        data: dataVal,
-                        canal: canalVal,
-                        Link1: link1Val,
-                        Link2: link2Val
-                    }
-                };
-
-                fetch(urlUpdate, {
-                    method: 'PUT',
-                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                    body: JSON.stringify(dadosAtualizados)
-                })
-                .then(res => res.json())
-                .then(() => {
-                    alert('Registro atualizado com sucesso!');
-                    cancelarEdicao();
-                    carregarProgramacao();
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert('Erro ao atualizar registro.');
-                })
-                .finally(() => { btn.innerText = "Salvar na Planilha"; btn.disabled = false; });
-            }
-        });
-
-        function prepararEdicao(index) {
-            const item = listaDadosGlobal[index];
-            document.getElementById('editIndex').value = index;
-            document.getElementById('inputHora').value = excelTimeToHHMM(item.hora);
-            document.getElementById('inputNome').value = item.evento || '';
-            document.getElementById('inputCategoria').value = item.categoria || '';
-            document.getElementById('inputCircuito').value = item.circuito || '';
-            document.getElementById('inputData').value = excelDateToInputFormat(item.data);
-            document.getElementById('inputCanal').value = item.canal || '';
-            document.getElementById('inputLink1').value = item.link1 || item.Link1 || '';
-            document.getElementById('inputLink2').value = item.link2 || item.Link2 || '';
-
-            document.getElementById('formTitle').innerText = "Editar Transmissão";
-            document.getElementById('btnSubmit').innerText = "Atualizar na Planilha";
-            document.getElementById('btnCancelar').style.display = "block";
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function cancelarEdicao() {
-            document.getElementById('editIndex').value = "";
-            document.getElementById('formNovoEvento').reset();
-            document.getElementById('formTitle').innerText = "Adicionar Novo Evento / Transmissão (Direto na Planilha)";
-            document.getElementById('btnSubmit').innerText = "Salvar na Planilha";
-            document.getElementById('btnCancelar').style.display = "none";
-        }
-
-        async function excluirEvento(index) {
-            const item = listaDadosGlobal[index];
-            if (!item) return;
-
-            const nomeEvento = String(item.evento || '');
-            if (!confirm(`Deseja realmente excluir o
