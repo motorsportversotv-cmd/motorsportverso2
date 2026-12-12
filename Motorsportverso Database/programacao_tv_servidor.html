@@ -377,6 +377,8 @@
             "buenos aires": { code: "ar", nome: "Argentina" },
             "termas de rio hondo": { code: "ar", nome: "Argentina" },
             "chile": { code: "cl", nome: "Chile" },
+            "codega": { code: "cl", nome: "Chile" },
+            "codegua": { code: "cl", nome: "Chile" },
             "paraguay": { code: "py", nome: "Paraguai" },
             "paraguai": { code: "py", nome: "Paraguai" },
             "bolivia": { code: "bo", nome: "Bolívia" },
@@ -435,8 +437,6 @@
             "bahrain": { code: "bh", nome: "Bahrein" },
             "abu dhabi": { code: "ae", nome: "Emirados Árabes Unidos" },
             "japao": { code: "jp", nome: "Japão" },
-            "codega": { code: "cl", nome: "Chile" },
-           "codegua": { code: "cl", nome: "Chile" },
             "japan": { code: "jp", nome: "Japão" },
             "suzuka": { code: "jp", nome: "Japão" },
             "fuji": { code: "jp", nome: "Japão" },
@@ -445,8 +445,11 @@
             "shanghai": { code: "cn", nome: "China" },
             "australia": { code: "au", nome: "Austrália" },
             "melbourne": { code: "au", nome: "Austrália" },
-            "bathurst": { code: "au", nome: "Austrália" }
+            "bathurst": { code: "au", nome: "Austrália" },
+            "malasia": { code: "my", nome: "Malásia" },
+            "malaysia": { code: "my", nome: "Malásia" },
             "sepang": { code: "my", nome: "Malásia" },
+            "kuala lumpur": { code: "my", nome: "Malásia" }
         };
 
         function normalizarTexto(texto) {
@@ -464,7 +467,7 @@
             if (MAPA_PAISES[limpo]) return MAPA_PAISES[limpo];
 
             for (const chave of Object.keys(MAPA_PAISES)) {
-                const regex = new RegExp(`(^|\\b|[^a-z])${chave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b|[^a-z]|$)`, 'i');
+                const regex = new RegExp(`(^|\\b|[^a-z])${chave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b\vert{}[^a-z]\vert{}$)`, 'i');
                 if (regex.test(limpo)) {
                     return MAPA_PAISES[chave];
                 }
@@ -477,10 +480,7 @@
             const pais = obterPaisDaBandeira(textoCircuito);
 
             if (!pais) {
-                return `<span>${textoCircuito}</span>`;
-            }
-
-            const urlBandeira = `https://flagcdn.com/w40/${pais.code}.png`;
+                return `<span>${textoCircuito}</span>`; }  const urlBandeira = `https://flagcdn.com/w40/${pais.code}.png`;
             return `
                 <span class="local-cell">
                     <img
@@ -500,34 +500,12 @@
             const statusText = document.getElementById('statusText');
             if (statusDot && statusText) {
                 statusDot.style.backgroundColor = cor;
-                statusDot.style.boxShadow = `0 0 8px ${cor}`;
-                statusText.innerText = texto;
-            }
-        }
-
-        function excelDateToInputFormat(serial) {
-            if (!serial) return '';
-            if (!isNaN(serial)) {
-                const utc_days = Math.floor(serial - 25569);
-                const dateObj = new Date(utc_days * 86400 * 1000);
-                const year = dateObj.getUTCFullYear();
-                const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-                const day = String(dateObj.getUTCDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
+                statusDot.style.boxShadow = `0 0 8px ${cor}`; statusText.innerText = texto; } }  function excelDateToInputFormat(serial) { if (!serial) return ''; if (!isNaN(serial)) { const utc_days = Math.floor(serial - 25569); const dateObj = new Date(utc_days * 86400 * 1000); const year = dateObj.getUTCFullYear(); const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0'); const day = String(dateObj.getUTCDate()).padStart(2, '0'); return `${year}-${month}-${day}`;
             }
             if (typeof serial === 'string' && serial.includes('-')) return serial;
             if (typeof serial === 'string' && serial.includes('/')) {
                 const p = serial.split('/');
-                if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`;
-            }
-            return '';
-        }
-
-        function excelDateToDMY(serial) {
-            if (!serial || isNaN(serial)) {
-                if (typeof serial === 'string' && serial.includes('-')) {
-                    const partes = serial.split('-');
-                    if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+                if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`; } return ''; }  function excelDateToDMY(serial) { if (!serial \vert{}\vert{} isNaN(serial)) { if (typeof serial === 'string' && serial.includes('-')) { const partes = serial.split('-'); if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
                 }
                 return serial || '';
             }
@@ -536,27 +514,7 @@
             const day = String(dateObj.getUTCDate()).padStart(2, '0');
             const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
             const year = dateObj.getUTCFullYear();
-            return `${day}/${month}/${year}`;
-        }
-
-        function excelTimeToHHMM(excelTime) {
-            if (typeof excelTime === 'number' || (!isNaN(excelTime) && excelTime !== '')) {
-                const num = Number(excelTime);
-                const totalMinutes = Math.round(num * 24 * 60);
-                const hours = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0');
-                const minutes = String(totalMinutes % 60).padStart(2, '0');
-                return `${hours}:${minutes}`;
-            }
-            return excelTime || '';
-        }
-
-        function parseDataParaComparacao(dataStr) {
-            if (!dataStr) return 0;
-            if (!isNaN(dataStr)) return Number(dataStr);
-            if (typeof dataStr === 'string' && dataStr.includes('-')) return dataStr;
-            if (typeof dataStr === 'string' && dataStr.includes('/')) {
-                const p = dataStr.split('/');
-                if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`;
+            return `${day}/${month}/${year}`; }  function excelTimeToHHMM(excelTime) { if (typeof excelTime === 'number' \vert{}\vert{} (!isNaN(excelTime) && excelTime !== '')) { const num = Number(excelTime); const totalMinutes = Math.round(num * 24 * 60); const hours = String(Math.floor(totalMinutes / 60) \% 24).padStart(2, '0'); const minutes = String(totalMinutes \% 60).padStart(2, '0'); return `${hours}:${minutes}`; } return excelTime \vert{}\vert{} ''; }  function parseDataParaComparacao(dataStr) { if (!dataStr) return 0; if (!isNaN(dataStr)) return Number(dataStr); if (typeof dataStr === 'string' && dataStr.includes('-')) return dataStr; if (typeof dataStr === 'string' && dataStr.includes('/')) { const p = dataStr.split('/'); if (p.length === 3) return `${p[2]}-${p[1]}-${p[0]}`;
             }
             return String(dataStr);
         }
@@ -776,36 +734,4 @@
             if (!item) return;
 
             const nomeEvento = String(item.evento || '');
-            if (!confirm(`Deseja realmente excluir o evento "${nomeEvento}"?`)) {
-                return;
-            }
-
-            try {
-                const urlDelete = `${URL_SHEETDB}/evento/${encodeURIComponent(nomeEvento)}?limit=1`;
-
-                const response = await fetch(urlDelete, {
-                    method: 'DELETE',
-                    headers: { 'Accept': 'application/json' }
-                });
-
-                const resultado = await response.json().catch(() => ({}));
-
-                if (!response.ok || resultado.error) {
-                    throw new Error(resultado.error || `HTTP ${response.status}`);
-                }
-
-                alert('Evento excluído com sucesso!');
-                carregarProgramacao();
-            } catch (err) {
-                console.error('Erro detalhado na exclusão:', err);
-                const dicaBarra = nomeEvento.includes('\\')
-                    ? ' Como o nome contém "\\", o SheetDB pode não encontrá-lo pela URL — apague essa linha diretamente na planilha.'
-                    : '';
-                alert(`Não foi possível excluir "${nomeEvento}". Detalhe: ${err.message}.${dicaBarra}`);
-            }
-        }
-
-        window.onload = carregarProgramacao;
-    </script>
-</body>
-</html>
+            if (!confirm(`Deseja realmente excluir o
