@@ -496,14 +496,10 @@
             const statusDot = document.getElementById('statusDot');
             const statusText = document.getElementById('statusText');
             if (statusDot && statusText) {
-                statusDot.style.backgroundColor = colorWithHex(cor);
-                statusDot.style.boxShadow = `0 0 8px ${colorWithHex(cor)}`;
+                statusDot.style.backgroundColor = cor;
+                statusDot.style.boxShadow = `0 0 8px ${cor}`;
                 statusText.innerText = texto;
             }
-        }
-
-        function colorWithHex(c) {
-            return c;
         }
 
         function excelDateToInputFormat(serial) {
@@ -772,30 +768,52 @@
             document.getElementById('btnCancelar').style.display = "none";
         }
 
-        function excluirEvento(index) {
+        async function excluirEvento(index) {
             const item = listaDadosGlobal[index];
-            const nomeEvento = item.evento || '';
-            
-            if (confirm(`Deseja realmente excluir o evento "${nomeEvento}"?`)) {
-                // Garantir encodeURIComponent exato do campo da planilha original (sem HTML da bandeira)
-                const urlDelete = `${URL_SHEETDB}/evento/${encodeURIComponent(nomeEvento)}`;
+            if (!item) return;
 
-                fetch(urlDelete, {
+            const nomeEvento = String(item.evento || '');
+            if (!confirm(`Deseja realmente excluir o evento "${nomeEvento}"?`)) {
+                return;
+            }
+
+            try {
+                const params = new URLSearchParams();
+                params.set('evento', nomeEvento);
+
+                if (item.data !== undefined && item.data !== null && String(item.data) !== '') {
+                    params.set('data', String(item.data));
+                }
+                if (item.hora !== undefined && item.hora !== null && String(item.hora) !== '') {
+                    params.set('hora', String(item.hora));
+                }
+
+                const urlDelete = `${URL_SHEETDB}/evento/${encodeURIComponent(nomeEvento)}?limit=1`;
+
+                let response = await fetch(urlDelete, {
                     method: 'DELETE',
                     headers: { 'Accept': 'application/json' }
-                })
-                .then(res => {
-                    if (!res.ok) throw new Error(`Erro: ${res.status}`);
-                    return res.json();
-                })
-                .then(() => {
-                    alert('Evento excluído com sucesso!');
-                    carregarProgramacao();
-                })
-                .catch(err => {
-                    console.error('Erro na exclusão:', err);
-                    alert('Erro ao excluir o evento. Verifique a conexão com o servidor.');
                 });
+
+                if (!response.ok) {
+                    const urlSearchDelete = `${URL_SHEETDB}/search?${params.toString()}&limit=1`;
+                    response = await fetch(urlSearchDelete, {
+                        method: 'DELETE',
+                        headers: { 'Accept': 'application/json' }
+                    });
+                }
+
+                const resultado = await response.json().catch(() => ({}));
+
+                if (!response.ok || resultado.error || resultado.deleted === 0) {
+                    throw new Error(resultado.error || `HTTP ${response.status}`);
+                }
+
+                alert('Evento excluído com sucesso!');
+                carregarProgramacao();
+            } catch (err) {
+                console.error('Erro detalhado na exclusão:', err);
+                alert(`Não foi possível excluir "${nomeEvento}". Detalhe: ${err.message}`);
             }
         }
 
