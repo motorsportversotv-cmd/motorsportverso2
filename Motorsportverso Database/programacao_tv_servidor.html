@@ -795,7 +795,10 @@
                 carregarProgramacao();
             } catch (err) {
                 console.error('Erro detalhado na exclusão:', err);
-                alert(`Não foi possível excluir "${nomeEvento}". Detalhe: ${err.message}`);
+                const dicaBarra = nomeEvento.includes('\\')
+                    ? ' Como o nome contém "\\", o SheetDB pode não encontrá-lo pela URL — apague essa linha diretamente na planilha.'
+                    : '';
+                alert(`Não foi possível excluir "${nomeEvento}". Detalhe: ${err.message}.${dicaBarra}`);
             }
         }
 
