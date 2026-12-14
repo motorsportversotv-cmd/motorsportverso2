@@ -16,8 +16,7 @@
   tr:hover { background-color: #222; }
 
   .data-col { font-family: monospace; font-weight: bold; color: #ffbc00; white-space: nowrap; }
-  
-  /* Link clicável nos nomes dos eventos */
+
   .event-link {
     font-weight: bold;
     color: #fff;
@@ -32,6 +31,23 @@
 
   .desc-sub { color: #aaa; font-size: 12px; display: block; }
   .local-col { color: #00a8ff; font-weight: 600; }
+
+  .pais-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bandeira-pais {
+    width: 22px;
+    height: 15px;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
   .badge { padding: 3px 7px; font-size: 10px; font-weight: bold; border-radius: 3px; color: #fff; text-transform: uppercase; display: inline-block; }
   .cat-wec { background-color: #d92525; }
   .cat-gt { background-color: #007acc; }
@@ -43,7 +59,6 @@
   .tv-canal { color: #e0e0e0; font-size: 12px; }
   .tv-nao { color: #ff4d4d; font-weight: bold; font-size: 12px; }
 
-  /* Selos de Status do Final de Semana */
   .status-fim-semana {
     display: inline-block;
     margin-top: 4px;
@@ -64,7 +79,6 @@
     100% { opacity: 1; }
   }
 
-  /* Modal da Programação do Final de Semana */
   .modal-overlay {
     display: none;
     position: fixed;
@@ -126,7 +140,7 @@
           <a href="#" class="event-link" data-evento="porsche-500km">500 KM de Interlagos-Porsche Cup Brasil</a>
           <span class="desc-sub">-</span>
         </td>
-        <td class="local-col">🇧🇷 Interlagos</td>
+        <td class="local-col" data-local="Interlagos"></td>
         <td><span class="badge cat-porsche">Cup</span></td>
         <td>
           <span class="tv-sim">Sim — Com transmissão</span>
@@ -139,7 +153,7 @@
           <a href="#" class="event-link" data-evento="rally-pr">RallyPR-Sprint</a>
           <span class="desc-sub">-</span>
         </td>
-        <td class="local-col">🇧🇷 Balsa Nova</td>
+        <td class="local-col" data-local="Balsa Nova"></td>
         <td><span class="badge cat-rally">Rally</span></td>
         <td>
           <span class="tv-nao">Sem transmissão confirmada</span>
@@ -151,7 +165,7 @@
           <a href="#" class="event-link" data-evento="gtwc-sprint">GT World Challenge Sprint Cup</a>
           <span class="desc-sub">Corridas curtas de carros de turismo GT3</span>
         </td>
-        <td class="local-col">🇬🇧 Brands Hatch, Kent</td>
+        <td class="local-col" data-local="Brands Hatch, Reino Unido"></td>
         <td><span class="badge cat-gt">PRO / GT3</span></td>
         <td>
           <span class="tv-sim">Sim — Com transmissão</span>
@@ -164,7 +178,7 @@
           <a href="#" class="event-link" data-evento="hill-climb">FIA Hill Climb Masters</a>
           <span class="desc-sub">Competição contra o relógio em percurso de montanha</span>
         </td>
-        <td class="local-col">🇵🇹 Rampa da Falperra, Braga</td>
+        <td class="local-col" data-local="Rampa da Falperra, Portugal"></td>
         <td><span class="badge cat-hill">Cat. 2 (E2-SS / E2-SC)</span></td>
         <td>
           <span class="tv-sim">Sim — Com transmissão</span>
@@ -177,7 +191,7 @@
           <a href="#" class="event-link" data-evento="baja-1000">Baja 1000</a>
           <span class="desc-sub">Prova de rally-raid e off-road no deserto</span>
         </td>
-        <td class="local-col">🇲🇽 Ensenada, Baja California</td>
+        <td class="local-col" data-local="Ensenada, Mexico"></td>
         <td><span class="badge cat-rally">Trophy Truck / UTV</span></td>
         <td>
           <span class="tv-nao">Sem transmissão</span>
@@ -192,7 +206,6 @@
   </div>
 </div>
 
-<!-- Janela Modal de Programação do Final de Semana -->
 <div class="modal-overlay" id="modal-programacao">
   <div class="modal-box">
     <div class="modal-header">
@@ -204,7 +217,130 @@
 </div>
 
 <script>
-// 1. Base de Programação Detalhada por Evento (Sessões e Horários)
+const MAPA_PAISES = {
+  "brasil": { code: "br", nome: "Brasil" },
+  "brazil": { code: "br", nome: "Brasil" },
+  "brasilia": { code: "br", nome: "Brasil" },
+  "interlagos": { code: "br", nome: "Brasil" },
+  "sao paulo": { code: "br", nome: "Brasil" },
+  "curitiba": { code: "br", nome: "Brasil" },
+  "balsa nova": { code: "br", nome: "Brasil" },
+  "serra do rio do rastro": { code: "br", nome: "Brasil" },
+  "goiania": { code: "br", nome: "Brasil" },
+  "taruma": { code: "br", nome: "Brasil" },
+  "velociita": { code: "br", nome: "Brasil" },
+  "cascavel": { code: "br", nome: "Brasil" },
+  "uruguay": { code: "uy", nome: "Uruguai" },
+  "uruguai": { code: "uy", nome: "Uruguai" },
+  "punta del este": { code: "uy", nome: "Uruguai" },
+  "montevideo": { code: "uy", nome: "Uruguai" },
+  "argentina": { code: "ar", nome: "Argentina" },
+  "buenos aires": { code: "ar", nome: "Argentina" },
+  "termas de rio hondo": { code: "ar", nome: "Argentina" },
+  "chile": { code: "cl", nome: "Chile" },
+  "codega": { code: "cl", nome: "Chile" },
+  "codegua": { code: "cl", nome: "Chile" },
+  "paraguay": { code: "py", nome: "Paraguai" },
+  "paraguai": { code: "py", nome: "Paraguai" },
+  "bolivia": { code: "bo", nome: "Bolívia" },
+  "peru": { code: "pe", nome: "Peru" },
+  "colombia": { code: "co", nome: "Colômbia" },
+  "estados unidos": { code: "us", nome: "Estados Unidos" },
+  "usa": { code: "us", nome: "Estados Unidos" },
+  "united states": { code: "us", nome: "Estados Unidos" },
+  "daytona": { code: "us", nome: "Estados Unidos" },
+  "sebring": { code: "us", nome: "Estados Unidos" },
+  "indianapolis": { code: "us", nome: "Estados Unidos" },
+  "austin": { code: "us", nome: "Estados Unidos" },
+  "miami": { code: "us", nome: "Estados Unidos" },
+  "las vegas": { code: "us", nome: "Estados Unidos" },
+  "mexico": { code: "mx", nome: "México" },
+  "canada": { code: "ca", nome: "Canadá" },
+  "montreal": { code: "ca", nome: "Canadá" },
+  "italia": { code: "it", nome: "Itália" },
+  "italy": { code: "it", nome: "Itália" },
+  "monza": { code: "it", nome: "Itália" },
+  "imola": { code: "it", nome: "Itália" },
+  "mugello": { code: "it", nome: "Itália" },
+  "franca": { code: "fr", nome: "França" },
+  "france": { code: "fr", nome: "França" },
+  "le mans": { code: "fr", nome: "França" },
+  "spa": { code: "be", nome: "Bélgica" },
+  "belgica": { code: "be", nome: "Bélgica" },
+  "belgium": { code: "be", nome: "Bélgica" },
+  "alemanha": { code: "de", nome: "Alemanha" },
+  "germany": { code: "de", nome: "Alemanha" },
+  "nurburgring": { code: "de", nome: "Alemanha" },
+  "hockenheim": { code: "de", nome: "Alemanha" },
+  "reino unido": { code: "gb", nome: "Reino Unido" },
+  "uk": { code: "gb", nome: "Reino Unido" },
+  "silverstone": { code: "gb", nome: "Reino Unido" },
+  "espanha": { code: "es", nome: "Espanha" },
+  "spain": { code: "es", nome: "Espanha" },
+  "barcelona": { code: "es", nome: "Espanha" },
+  "portugal": { code: "pt", nome: "Portugal" },
+  "algarve": { code: "pt", nome: "Portugal" },
+  "portimao": { code: "pt", nome: "Portugal" },
+  "monaco": { code: "mc", nome: "Mónaco" },
+  "austria": { code: "at", nome: "Áustria" },
+  "spielberg": { code: "at", nome: "Áustria" },
+  "holanda": { code: "nl", nome: "Países Baixos" },
+  "netherlands": { code: "nl", nome: "Países Baixos" },
+  "zandvoort": { code: "nl", nome: "Países Baixos" },
+  "hungria": { code: "hu", nome: "Hungria" },
+  "finlandia": { code: "fi", nome: "Finlândia" },
+  "suecia": { code: "se", nome: "Suécia" },
+  "arabia saudita": { code: "sa", nome: "Arábia Saudita" },
+  "jeddah": { code: "sa", nome: "Arábia Saudita" },
+  "qatar": { code: "qa", nome: "Catar" },
+  "catar": { code: "qa", nome: "Catar" },
+  "bahrein": { code: "bh", nome: "Bahrein" },
+  "bahrain": { code: "bh", nome: "Bahrein" },
+  "abu dhabi": { code: "ae", nome: "Emirados Árabes Unidos" },
+  "japao": { code: "jp", nome: "Japão" },
+  "japan": { code: "jp", nome: "Japão" },
+  "suzuka": { code: "jp", nome: "Japão" },
+  "fuji": { code: "jp", nome: "Japão" },
+  "china": { code: "cn", nome: "China" },
+  "xangai": { code: "cn", nome: "China" },
+  "shanghai": { code: "cn", nome: "China" },
+  "australia": { code: "au", nome: "Austrália" },
+  "melbourne": { code: "au", nome: "Austrália" },
+  "bathurst": { code: "au", nome: "Austrália" },
+  "malasia": { code: "my", nome: "Malásia" },
+  "malaysia": { code: "my", nome: "Malásia" },
+  "sepang": { code: "my", nome: "Malásia" },
+  "kuala lumpur": { code: "my", nome: "Malásia" }
+};
+
+function normalizarChave(texto = "") {
+  return texto
+    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function obterPais(localTexto = "") {
+  const chave = normalizarChave(localTexto);
+  if (MAPA_PAISES[chave]) return MAPA_PAISES[chave];
+
+  for (const [k, v] of Object.entries(MAPA_PAISES)) {
+    if (chave.includes(k)) return v;
+  }
+
+  return { code: "", nome: "" };
+}
+
+function renderLocalComBandeira(localTexto = "") {
+  const pais = obterPais(localTexto);
+  const flagHtml = pais.code
+    ? `<img class="bandeira-pais" src="https://flagcdn.com/w20/${pais.code}.png" alt="${pais.nome}" title="${pais.nome}">`
+    : "";
+  return `<span class="pais-wrap" title="${pais.nome || localTexto}">${flagHtml}<span>${localTexto}</span></span>`;
+}
+
 const programacoesFDS = {
   "porsche-500km": {
     titulo: "500 KM de Interlagos — Porsche Cup Brasil",
@@ -245,7 +381,6 @@ const programacoesFDS = {
   }
 };
 
-// 2. Controle de Clique nos Nomes dos Eventos
 const modal = document.getElementById("modal-programacao");
 const modalTitulo = document.getElementById("modal-titulo");
 const modalConteudo = document.getElementById("modal-conteudo");
@@ -255,7 +390,6 @@ document.querySelectorAll(".event-link").forEach(link => {
     e.preventDefault();
     const id = link.getAttribute("data-evento");
     const dados = programacoesFDS[id];
-
     if (!dados) return;
 
     modalTitulo.textContent = dados.titulo;
@@ -297,17 +431,22 @@ modal.addEventListener("click", (e) => {
   if (e.target === modal) modal.style.display = "none";
 });
 
-// 3. Cruzamento Automático com a Data Atual e Final de Semana
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("#corpo-calendario .local-col").forEach(celulaLocal => {
+    const localOriginal = celulaLocal.getAttribute("data-local") || celulaLocal.textContent.trim();
+    celulaLocal.innerHTML = renderLocalComBandeira(localOriginal);
+  });
+
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
 
   const diaSemana = hoje.getDay();
-  const diasParaSexta = diaSemana === 0 ? 5 : (5 - diaSemana);
-  
+  const diffParaSexta = (5 - diaSemana + 7) % 7;
+
   const inicioFDS = new Date(hoje);
-  inicioFDS.setDate(hoje.getDate() + (diasParaSexta < 0 ? 0 : diasParaSexta));
-  
+  inicioFDS.setDate(hoje.getDate() + diffParaSexta);
+  inicioFDS.setHours(0, 0, 0, 0);
+
   const fimFDS = new Date(inicioFDS);
   fimFDS.setDate(inicioFDS.getDate() + 2);
   fimFDS.setHours(23, 59, 59, 999);
@@ -321,7 +460,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const celulaData = tr.querySelector(".data-col");
     if (!celulaData) return;
 
-    const partes = celulaData.textContent.trim().split("-");
+    const dataTexto = celulaData.textContent.trim();
+    const partes = dataTexto.split("-");
     const dataInicio = parseDataBR(partes[0]);
     const dataFim = partes[1] ? parseDataBR(partes[1]) : new Date(dataInicio);
     dataFim.setHours(23, 59, 59, 999);
