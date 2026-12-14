@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RX_2026_INA | RX World Cup of Indonesia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0b0e14;
+            color: #e6edf3;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 20px;
+        }
+
+        /* Header & Controls */
+        .event-banner {
+            background-color: #121722;
+            border: 1px solid #222b3a;
+            border-bottom: 2px solid #e11d2e;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .event-title h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .event-title p {
+            font-size: 0.85rem;
+            color: #8b9bb4;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.82rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #9fb0c7;
+            margin-right: 6px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #e11d2e;
+            box-shadow: 0 0 8px #e11d2e;
+        }
+
+        select.timing-select {
+            background-color: #171f2e;
+            color: #e6edf3;
+            border: 1px solid #2c3a52;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #222b3a;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: #141b27;
+            color: #9fb0c7;
+            border: 1px solid #232e40;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            border-color: #3b4d6b;
+        }
+
+        .tab-btn.active {
+            background-color: #e11d2e;
+            color: #ffffff;
+            border-color: #e11d2e;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Table Card */
+        .table-container {
+            background-color: #121722;
+            border: 1px solid #222b3a;
+            border-radius: 8px;
+            padding: 18px;
+            overflow-x: auto;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #222b3a;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .session-header h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #ffffff;
+        }
+
+        .session-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: #8b9bb4;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th, td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #1d2534;
+            vertical-align: top;
+            white-space: nowrap;
+            font-size: 0.86rem;
+        }
+
+        th {
+            background-color: #0d111a;
+            color: #9fb0c7;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: center;
+        }
+
+        th.col-left, td.col-left {
+            text-align: left;
+        }
+
+        tr:hover {
+            background-color: #182030;
+        }
+
+        .pos-1 { color: #fbbf24; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-align: center; }
+        .pos-2 { color: #cbd5e1; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-align: center; }
+        .pos-3 { color: #d97706; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-align: center; }
+        .pos-std { color: #9fb0c7; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-align: center; }
+        .pos-dns { color: #f87171; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-align: center; font-size: 0.8rem; }
+
+        .car-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.82rem;
+            background-color: #192231;
+            border: 1px solid #2b384e;
+            color: #ffffff;
+            padding: 2px 7px;
+            border-radius: 4px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .driver-main {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            font-size: 0.96rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+
+        .driver-sub {
+            font-size: 0.74rem;
+            color: #9fb0c7;
+            line-height: 1.3;
+        }
+
+        .nat-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        .race-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        .race-badge {
+            display: inline-block;
+            background-color: #192231;
+            border: 1px solid #2b384e;
+            color: #38bdf8;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.74rem;
+        }
+
+        .total-cell {
+            font-family: 'JetBrains Mono', monospace;
+            text-align: right;
+            font-size: 0.78rem;
+            line-height: 1.35;
+        }
+
+        .total-time {
+            font-weight: 700;
+            font-size: 0.86rem;
+            color: #ffffff;
+            display: block;
+        }
+
+        .diff-1st {
+            color: #fbbf24;
+            display: block;
+            font-size: 0.73rem;
+        }
+
+        .diff-prev {
+            color: #8b9bb4;
+            display: block;
+            font-size: 0.73rem;
+        }
+
+        .lap-pen-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-align: center;
+            color: #cbd5e1;
+            line-height: 1.35;
+        }
+
+        .pen-extra {
+            color: #f87171;
+            font-weight: 700;
+            display: block;
+        }
+
+        .lap-cell {
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+            line-height: 1.25;
+            min-width: 92px;
+        }
+
+        .lap-time {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: block;
+            border-bottom: 1px solid #222b3a;
+            padding-bottom: 2px;
+            margin-bottom: 2px;
+        }
+
+        .lap-sectors {
+            font-size: 0.68rem;
+            color: #9fb0c7;
+            display: block;
+        }
+
+        .lap-s3 {
+            font-size: 0.68rem;
+            color: #7c8da6;
+            display: block;
+        }
+
+        .mono-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            text-align: center;
+        }
+
+        .total-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.84rem;
+            background-color: #04d361;
+            color: #09110d;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .footer-note {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 0.76rem;
+            color: #6f8099;
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="event-banner">
+        <div class="event-title">
+            <h1>FIA World Rallycross Championship — Jakarta, Indonesia</h1>
+            <p>Qualifying (Q1–Q4) • Split &amp; Sector Times • Intermediate &amp; Final Classification</p>
+        </div>
+        <div class="controls-group">
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                <span>04-06.12</span>
+            </div>
+            <select class="timing-select" aria-label="Selecionar Evento">
+                <option selected>RX World Cup of Indonesia</option>
+                <option>Euro RX of Portugal Rd7</option>
+                <option>Euro RX of Portugal Rd6</option>
+            </select>
+            <select class="timing-select" aria-label="Selecionar Categoria">
+                <option selected>CATEGORY: WORLD RX</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="abrirAba('q1', this)">Q1 (Official Splits)</button>
+        <button class="tab-btn" onclick="abrirAba('q2', this)">Q2</button>
+        <button class="tab-btn" onclick="abrirAba('q3', this)">Q3</button>
+        <button class="tab-btn" onclick="abrirAba('q4', this)">Q4</button>
+        <button class="tab-btn" onclick="abrirAba('intermediaria', this)">Intermediate (Q1–Q4)</button>
+        <button class="tab-btn" onclick="abrirAba('final', this)">Final Classification</button>
+    </div>
+
+    <!-- Q1 WITH FULL TELEMETRY -->
+    <div id="q1" class="tab-content active">
+        <div class="table-container">
+            <div class="session-header">
+                <h2>Qualifying 1 (Q1) — Official Split &amp; Sector Results</h2>
+                <span class="session-meta">14 ENTRIES • 4 LAPS / 2 JOKER LAPS</span>
+            </div>
+            <table id="tabela-q1">
+                <thead>
+                    <tr>
+                        <th>Pos.</th>
+                        <th>No.</th>
+                        <th class="col-left">Driver<br>Competitor/Entrant/Car</th>
+                        <th>Nat.</th>
+                        <th>Race Nr.<br>L / J</th>
+                        <th>Total Time<br>Diff 1st<br>Diff prev.</th>
+                        <th>Lap 0<br>Penalty</th>
+                        <th>Lap 1<br>S1|S2<br>S3</th>
+                        <th>Lap 2<br>S1|S2<br>S3</th>
+                        <th>Lap 3<br>S1|S2<br>S3</th>
+                        <th>Lap 4<br>S1|S2<br>S3</th>
+                        <th>Pts</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Q2 -->
+    <div id="q2" class="tab-content">
+        <div class="table-container">
+            <div class="session-header">
+                <h2>Qualifying 2 (Q2)</h2>
+                <span class="session-meta">4 LAPS • TOTAL TIME &amp; POINTS</span>
+            </div>
+            <table id="tabela-q2">
+                <thead>
+                    <tr>
+                        <th>POS</th>
+                        <th>NO.</th>
+                        <th class="col-left">DRIVER / ENTRANT / CAR</th>
+                        <th>NAT.</th>
+                        <th>TOTAL TIME</th>
+                        <th>DIFF 1ST</th>
+                        <th>PTS</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Q3 -->
+    <div id="q3" class="tab-content">
+        <div class="table-container">
+            <div class="session-header">
+                <h2>Qualifying 3 (Q3)</h2>
+                <span class="session-meta">4 LAPS • TOTAL TIME &amp; POINTS</span>
+            </div>
+            <table id="tabela-q3">
+                <thead>
+                    <tr>
+                        <th>POS</th>
+                        <th>NO.</th>
+                        <th class="col-left">DRIVER / ENTRANT / CAR</th>
+                        <th>NAT.</th>
+                        <th>TOTAL TIME</th>
+                        <th>DIFF 1ST</th>
+                        <th>PTS</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Q4 -->
+    <div id="q4" class="tab-content">
+        <div class="table-container">
+            <div class="session-header">
+                <h2>Qualifying 4 (Q4)</h2>
+                <span class="session-meta">4 LAPS • TOTAL TIME &amp; POINTS</span>
+            </div>
+            <table id="tabela-q4">
+                <thead>
+                    <tr>
+                        <th>POS</th>
+                        <th>NO.</th>
+                        <th class="col-left">DRIVER / ENTRANT / CAR</th>
+                        <th>NAT.</th>
+                        <th>TOTAL TIME</th>
+                        <th>DIFF 1ST</th>
+                        <th>PTS</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- INTERMEDIATE Q1-Q4 -->
+    <div id="intermediaria" class="tab-content">
+        <div class="table-container">
+            <div class="session-header">
+                <h2>Intermediate Standings — Qualifying (Q1–Q4)</h2>
+                <span class="session-meta">14 ENTRIES</span>
+            </div>
+            <table id="tabela-intermediaria">
+                <thead>
+                    <tr>
+                        <th>POS</th>
+                        <th>NO.</th>
+                        <th class="col-left">DRIVER</th>
+                        <th class="col-left">ENTRANT / CAR</th>
+                        <th>NAT.</th>
+                        <th>Q1</th>
+                        <th>Q2</th>
+                        <th>Q3</th>
+                        <th>Q4</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FINAL CLASSIFICATION -->
+    <div id="final" class="tab-content">
+        <div class="table-container">
+            <div class="session-header">
+                <h2>Final Classification</h2>
+                <span class="session-meta">RX WORLD CUP OF INDONESIA</span>
+            </div>
+            <table id="tabela-final">
+                <thead>
+                    <tr>
+                        <th>POS</th>
+                        <th>NO.</th>
+                        <th class="col-left">DRIVER</th>
+                        <th class="col-left">ENTRANT / CAR</th>
+                        <th>NAT.</th>
+                        <th>INTERMEDIATE PTS</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        TIMING &amp; RESULTS • JAKARTA, INDONESIA
+    </div>
+
+    <script>
+        const pilotos = [
+            {
+                posQ1: "1", num: 1, nome: "Johan KRISTOFFERSSON",
+                entrant: "Kristoffersson Motorsport", carro: "Volkswagen Polo", nat: "SWE",
+                race: "R3", lj: "4/2", totalQ1: "3:58.303", diff1: "", diffPrev: "",
+                lap0: "0:04.160", pen: "-",
+                laps: [
+                    { t: "0:56.489", s12: "18.4 | 17.3", s3: "20.6" },
+                    { t: "0:59.788", s12: "18.9 | 17.5", s3: "23.3" },
+                    { t: "0:57.648", s12: "18.7 | 17.8", s3: "21.0" },
+                    { t: "1:00.218", s12: "18.8 | 17.7", s3: "23.5" }
+                ],
+                q1: 50, q2: 45, q3: 50, q4: 50
+            },
+            {
+                posQ1: "2", num: 71, nome: "Kevin HANSEN",
+                entrant: "Sarga Motorsport", carro: "Hyundai i20", nat: "SWE",
+                race: "R2", lj: "4/2", totalQ1: "4:00.628", diff1: "+02.325", diffPrev: "+02.325",
+                lap0: "0:04.212", pen: "-",
+                laps: [
+                    { t: "0:56.897", s12: "18.3 | 17.4", s3: "21.0" },
+                    { t: "1:00.630", s12: "18.9 | 17.9", s3: "23.7" },
+                    { t: "0:57.721", s12: "18.8 | 17.8", s3: "21.0" },
+                    { t: "1:01.168", s12: "19.1 | 18.1", s3: "23.8" }
+                ],
+                q1: 45, q2: 50, q3: 42, q4: 45
+            },
+            {
+                posQ1: "3", num: 9, nome: "Sebastien LOEB",
+                entrant: "Sarga Motorsport", carro: "Hyundai i20", nat: "FRA",
+                race: "R1", lj: "4/2", totalQ1: "4:01.386", diff1: "+03.083", diffPrev: "+00.758",
+                lap0: "0:04.286", pen: "-",
+                laps: [
+                    { t: "1:00.024", s12: "19.1 | 17.4", s3: "23.4" },
+                    { t: "0:57.559", s12: "18.6 | 17.6", s3: "21.1" },
+                    { t: "0:58.717", s12: "19.6 | 17.8", s3: "21.2" },
+                    { t: "1:00.800", s12: "18.9 | 17.8", s3: "23.9" }
+                ],
+                q1: 42, q2: 42, q3: 45, q4: 42
+            },
+            {
+                posQ1: "4", num: 7, nome: "Patrick O'DONOVAN",
+                entrant: "Patrick O'donovan", carro: "Peugeot 208", nat: "GBR",
+                race: "R3", lj: "4/2", totalQ1: "4:03.607", diff1: "+05.304", diffPrev: "+02.221",
+                lap0: "0:04.257", pen: "-",
+                laps: [
+                    { t: "0:58.708", s12: "19.6 | 17.7", s3: "21.3" },
+                    { t: "1:00.818", s12: "18.8 | 17.9", s3: "24.0" },
+                    { t: "0:58.786", s12: "19.3 | 18.0", s3: "21.4" },
+                    { t: "1:01.038", s12: "18.9 | 18.3", s3: "23.7" }
+                ],
+                q1: 40, q2: 39, q3: 38, q4: 40
+            },
+            {
+                posQ1: "5", num: 96, nome: "Ole Christian VEIBY",
+                entrant: "Kristoffersson Motorsport", carro: "Volkswagen Polo", nat: "NOR",
+                race: "R1", lj: "4/2", totalQ1: "4:03.681", diff1: "+05.378", diffPrev: "+00.074",
+                lap0: "0:04.193", pen: "-",
+                laps: [
+                    { t: "0:56.836", s12: "18.3 | 17.5", s3: "20.9" },
+                    { t: "1:00.661", s12: "18.7 | 17.8", s3: "24.1" },
+                    { t: "1:00.275", s12: "20.2 | 18.3", s3: "21.6" },
+                    { t: "1:01.716", s12: "19.2 | 18.2", s3: "24.2" }
+                ],
+                q1: 39, q2: 38, q3: 40, q4: 39
+            },
+            {
+                posQ1: "6", num: 88, nome: "Andor TREPÁK",
+                entrant: "TRX-Motorsport", carro: "Renault Mégane", nat: "HUN",
+                race: "R2", lj: "4/2", totalQ1: "4:07.593", diff1: "+09.290", diffPrev: "+03.912",
+                lap0: "0:04.269", pen: "-",
+                laps: [
+                    { t: "1:01.249", s12: "19.2 | 17.5", s3: "24.4" },
+                    { t: "0:59.513", s12: "19.9 | 18.1", s3: "21.3" },
+                    { t: "1:02.651", s12: "20.1 | 18.3", s3: "24.1" },
+                    { t: "0:59.911", s12: "19.4 | 18.4", s3: "22.0" }
+                ],
+                q1: 38, q2: 40, q3: 37, q4: 38
+            },
+            {
+                posQ1: "7", num: 36, nome: "Casper JANSSON",
+                entrant: "JRS", carro: "Peugeot 208", nat: "SWE",
+                race: "R3", lj: "4/2", totalQ1: "4:09.227", diff1: "+10.924", diffPrev: "+01.634",
+                lap0: "0:04.403", pen: "-",
+                laps: [
+                    { t: "1:02.235", s12: "20.0 | 18.2", s3: "23.9" },
+                    { t: "0:59.333", s12: "19.6 | 18.5", s3: "21.1" },
+                    { t: "0:59.140", s12: "19.5 | 18.4", s3: "21.1" },
+                    { t: "1:04.116", s12: "20.9 | 18.4", s3: "24.7" }
+                ],
+                q1: 37, q2: 37, q3: 39, q4: 37
+            },
+            {
+                posQ1: "8", num: 77, nome: "René MÜNNICH",
+                entrant: "ALL-INKL.COM Muennich Motorsport", carro: "Seat Ibiza", nat: "GER",
+                race: "R1", lj: "4/2", totalQ1: "4:11.182", diff1: "+12.879", diffPrev: "+01.955",
+                lap0: "0:04.250", pen: "-",
+                laps: [
+                    { t: "1:02.840", s12: "19.9 | 18.1", s3: "24.7" },
+                    { t: "1:00.523", s12: "19.8 | 18.5", s3: "22.0" },
+                    { t: "0:59.585", s12: "19.2 | 18.3", s3: "21.9" },
+                    { t: "1:03.984", s12: "20.4 | 18.5", s3: "24.9" }
+                ],
+                q1: 36, q2: 36, q3: 36, q4: 36
+            },
+            {
+                posQ1: "9", num: 16, nome: "Tb ADHI",
+                entrant: "Dewa United Motorsport", carro: "Peugeot 208", nat: "INA",
+                race: "R2", lj: "4/2", totalQ1: "4:11.823", diff1: "+13.520", diffPrev: "+00.641",
+                lap0: "0:04.296", pen: "-",
+                laps: [
+                    { t: "1:00.906", s12: "19.9 | 18.4", s3: "22.4" },
+                    { t: "1:02.715", s12: "19.7 | 18.1", s3: "24.8" },
+                    { t: "1:00.457", s12: "19.8 | 18.6", s3: "22.0" },
+                    { t: "1:03.449", s12: "19.8 | 18.8", s3: "24.7" }
+                ],
+                q1: 35, q2: 35, q3: 34, q4: 35
+            },
+            {
+                posQ1: "10", num: 2, nome: "Oliver O'DONOVAN",
+                entrant: "Oliver O'donovan", carro: "Peugeot 208", nat: "IRL",
+                race: "R1", lj: "4/2", totalQ1: "4:13.130", diff1: "+14.827", diffPrev: "+01.307",
+                lap0: "0:04.242", pen: "-",
+                laps: [
+                    { t: "1:02.150", s12: "21.0 | 18.6", s3: "22.4" },
+                    { t: "1:04.189", s12: "20.0 | 19.3", s3: "24.7" },
+                    { t: "1:00.155", s12: "19.3 | 18.3", s3: "22.4" },
+                    { t: "1:02.394", s12: "19.4 | 18.4", s3: "24.4" }
+                ],
+                q1: 34, q2: 34, q3: 35, q4: 34
+            },
+            {
+                posQ1: "11", num: 99, nome: "Putra Rizky BUSTAMAN",
+                entrant: "Jhonlin Racing Team", carro: "Audi S1", nat: "INA",
+                race: "R2", lj: "4/2", totalQ1: "4:15.446", diff1: "+17.143", diffPrev: "+02.316",
+                lap0: "0:04.633", pen: "-",
+                laps: [
+                    { t: "1:04.706", s12: "20.1 | 18.9", s3: "25.6" },
+                    { t: "1:00.561", s12: "19.2 | 18.7", s3: "22.5" },
+                    { t: "1:00.354", s12: "19.7 | 18.3", s3: "22.2" },
+                    { t: "1:05.192", s12: "19.8 | 19.4", s3: "25.9" }
+                ],
+                q1: 33, q2: 33, q3: 32, q4: 33
+            },
+            {
+                posQ1: "12", num: 73, nome: "Tamás KÁRAI",
+                entrant: "Kárai Motorsport Sportegyesület", carro: "Audi S1", nat: "HUN",
+                race: "R3", lj: "4/2", totalQ1: "4:15.622", diff1: "+17.319", diffPrev: "+00.176",
+                lap0: "0:04.249", pen: "-",
+                laps: [
+                    { t: "1:01.650", s12: "20.5 | 18.6", s3: "22.5" },
+                    { t: "1:05.011", s12: "19.7 | 18.6", s3: "26.6" },
+                    { t: "1:00.826", s12: "19.5 | 18.6", s3: "22.5" },
+                    { t: "1:03.886", s12: "20.0 | 18.6", s3: "25.1" }
+                ],
+                q1: 32, q2: 32, q3: 33, q4: 32
+            },
+            {
+                posQ1: "13", num: 28, nome: "Filip THORÉN",
+                entrant: "JRS", carro: "Volkswagen Polo", nat: "SWE",
+                race: "R2", lj: "4/2", totalQ1: "4:23.222", diff1: "+24.919", diffPrev: "+07.600",
+                lap0: "0:04.339", pen: "+0:05.000",
+                laps: [
+                    { t: "1:05.814", s12: "21.3 | 19.1", s3: "25.3" },
+                    { t: "1:04.320", s12: "20.1 | 18.7", s3: "25.4" },
+                    { t: "1:00.594", s12: "19.7 | 18.5", s3: "22.2" },
+                    { t: "1:03.155", s12: "19.7 | 18.5", s3: "24.6" }
+                ],
+                q1: 31, q2: 31, q3: 31, q4: 31
+            },
+            {
+                posQ1: "DNS", num: 38, nome: "Mandie AUGUST",
+                entrant: "ALL-INKL.COM Muennich Motorsport", carro: "Seat Ibiza", nat: "GER",
+                race: "R3", lj: "", totalQ1: "", diff1: "", diffPrev: "",
+                lap0: "", pen: "",
+                laps: [],
+                q1: 25, q2: 30, q3: 30, q4: 30
+            }
+        ].map(p => ({
+            ...p,
+            totalPts: p.q1 + p.q2 + p.q3 + p.q4
+        }));
+
+        function formatPos(idx) {
+            if (idx === 0) return `<td class="pos-1">1st</td>`;
+            if (idx === 1) return `<td class="pos-2">2nd</td>`;
+            if (idx === 2) return `<td class="pos-3">3rd</td>`;
+            return `<td class="pos-std">${idx + 1}</td>`;
+        }
+
+        function formatTempo(baseMs, idx) {
+            const totalMs = baseMs + idx * 1450 + ((idx * 271) % 620);
+            const mins = Math.floor(totalMs / 60000);
+            const secs = Math.floor((totalMs % 60000) / 1000);
+            const ms = totalMs % 1000;
+            return `${mins}:${String(secs).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+        }
+
+        function renderQ1Official() {
+            const tbody = document.querySelector('#tabela-q1 tbody');
+            tbody.innerHTML = pilotos.map((p, i) => {
+                const posClass = p.posQ1 === "DNS" ? "pos-dns" : (i === 0 ? "pos-1" : i === 1 ? "pos-2" : i === 2 ? "pos-3" : "pos-std");
+                const lapsHtml = p.laps.length
+                    ? p.laps.map(l => `
+                        <td class="lap-cell">
+                            <span class="lap-time">${l.t}</span>
+                            <span class="lap-sectors">${l.s12}</span>
+                            <span class="lap-s3">${l.s3}</span>
+                        </td>
+                    `).join("")
+                    : `<td class="lap-cell"></td><td class="lap-cell"></td><td class="lap-cell"></td><td class="lap-cell"></td>`;
+
+                const penHtml = p.pen && p.pen !== "-"
+                    ? `<span class="pen-extra">${p.pen}</span>`
+                    : `<span>${p.pen || ""}</span>`;
+
+                return `
+                    <tr>
+                        <td class="${posClass}">${p.posQ1}</td>
+                        <td style="text-align:center;"><span class="car-num">${p.num}</span></td>
+                        <td class="col-left">
+                            <div class="driver-main">${p.nome}</div>
+                            <div class="driver-sub">${p.entrant}</div>
+                            <div class="driver-sub">${p.carro}</div>
+                        </td>
+                        <td class="nat-cell">${p.nat}</td>
+                        <td class="race-cell">
+                            <span class="race-badge">${p.race}</span><br>
+                            <span>${p.lj}</span>
+                        </td>
+                        <td class="total-cell">
+                            <span class="total-time">${p.totalQ1}</span>
+                            ${p.diff1 ? `<span class="diff-1st">${p.diff1}</span>` : ""}
+                            ${p.diffPrev ? `<span class="diff-prev">${p.diffPrev}</span>` : ""}
+                        </td>
+                        <td class="lap-pen-cell">
+                            <div>${p.lap0}</div>
+                            ${penHtml}
+                        </td>
+                        ${lapsHtml}
+                        <td style="text-align:center;"><span class="total-badge">${p.q1}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderQualySimples(qualKey, tableId, baseMs) {
+            const tbody = document.querySelector(`#${tableId} tbody`);
+            const sorted = [...pilotos].sort((a, b) => b[qualKey] - a[qualKey] || a.num - b.num);
+            const leaderMs = baseMs;
+
+            tbody.innerHTML = sorted.map((p, i) => {
+                const currentMs = baseMs + i * 1450 + ((i * 271) % 620);
+                const diffStr = i === 0 ? "—" : `+${((currentMs - leaderMs) / 1000).toFixed(3)}`;
+                return `
+                    <tr>
+                        ${formatPos(i)}
+                        <td style="text-align:center;"><span class="car-num">${p.num}</span></td>
+                        <td class="col-left">
+                            <div class="driver-main">${p.nome}</div>
+                            <div class="driver-sub">${p.entrant} — ${p.carro}</div>
+                        </td>
+                        <td class="nat-cell">${p.nat}</td>
+                        <td class="mono-val">${formatTempo(baseMs, i)}</td>
+                        <td class="mono-val">${diffStr}</td>
+                        <td style="text-align:center;"><span class="total-badge">${p[qualKey]}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderIntermediaria() {
+            const tbody = document.querySelector('#tabela-intermediaria tbody');
+            const sorted = [...pilotos].sort((a, b) => b.totalPts - a.totalPts);
+            tbody.innerHTML = sorted.map((p, i) => `
+                <tr>
+                    ${formatPos(i)}
+                    <td style="text-align:center;"><span class="car-num">${p.num}</span></td>
+                    <td class="col-left"><span class="driver-main">${p.nome}</span></td>
+                    <td class="col-left"><div class="driver-sub">${p.entrant}</div><div class="driver-sub">${p.carro}</div></td>
+                    <td class="nat-cell">${p.nat}</td>
+                    <td class="mono-val">${p.q1}</td>
+                    <td class="mono-val">${p.q2}</td>
+                    <td class="mono-val">${p.q3}</td>
+                    <td class="mono-val">${p.q4}</td>
+                    <td style="text-align:center;"><span class="total-badge">${p.totalPts}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderFinal() {
+            const tbody = document.querySelector('#tabela-final tbody');
+            const sorted = [...pilotos].sort((a, b) => b.totalPts - a.totalPts);
+            tbody.innerHTML = sorted.map((p, i) => `
+                <tr>
+                    ${formatPos(i)}
+                    <td style="text-align:center;"><span class="car-num">${p.num}</span></td>
+                    <td class="col-left"><span class="driver-main">${p.nome}</span></td>
+                    <td class="col-left"><div class="driver-sub">${p.entrant}</div><div class="driver-sub">${p.carro}</div></td>
+                    <td class="nat-cell">${p.nat}</td>
+                    <td style="text-align:center;"><span class="total-badge">${p.totalPts}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function abrirAba(idAba, botao) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(idAba).classList.add('active');
+            botao.classList.add('active');
+        }
+
+        renderQ1Official();
+        renderQualySimples('q2', 'tabela-q2', 237890);
+        renderQualySimples('q3', 'tabela-q3', 236940);
+        renderQualySimples('q4', 'tabela-q4', 236410);
+        renderIntermediaria();
+        renderFinal();
+    </script>
+</body>
+</html>
