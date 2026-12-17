@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entry List - Dakar 2027 - Portugal, Marrocos</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', sans-serif; 
+      background-color: #121212; 
+      color: #e0e0e0; 
+      margin: 0; 
+      padding: 20px; 
+    }
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      background-color: #1a1a1a; 
+      border: 1px solid #2d2d2d; 
+      padding: 20px; 
+      border-radius: 6px; 
+    }
+    .main-header { 
+      background-color: #e10600; 
+      color: white; 
+      padding: 15px; 
+      font-weight: bold; 
+      font-size: 22px; 
+      border-radius: 4px; 
+      text-align: center; 
+      margin-bottom: 25px; 
+      letter-spacing: 1px; 
+    }
+
+    /* Barra de Controle / Filtro */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 15px;
+      background-color: #222;
+      padding: 12px 15px;
+      border-radius: 4px;
+      border: 1px solid #333;
+    }
+    .filter-bar p {
+      margin: 0;
+      font-weight: 600;
+      color: #fff;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-group label {
+      font-size: 13px;
+      color: #aaa;
+      font-weight: 600;
+    }
+    .category-select {
+      background-color: #1a1a1a;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .category-select:hover,
+    .category-select:focus {
+      border-color: #00a8ff;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      font-size: 13px; 
+      text-align: left; 
+      margin-bottom: 25px; 
+    }
+    th { 
+      background-color: #222; 
+      color: #999; 
+      padding: 10px; 
+      font-weight: 600; 
+      border-bottom: 2px solid #333; 
+      text-transform: uppercase; 
+      font-size: 11px; 
+      white-space: nowrap;
+    }
+    td { 
+      padding: 10px; 
+      border-bottom: 1px solid #262626; 
+      vertical-align: middle; 
+      white-space: nowrap;
+    }
+    tr:hover { 
+      background-color: #222; 
+    }
+    .pos { 
+      font-weight: bold; 
+      color: #ffbc00; 
+      text-align: center; 
+      width: 45px; 
+    }
+    .driver-name { 
+      font-weight: bold; 
+      color: #fff; 
+    }
+    .brand { 
+      color: #fff; 
+      font-weight: bold; 
+    }
+    .model { 
+      color: #00a8ff; 
+    }
+    .team {
+      color: #ccc;
+    }
+    .badge { 
+      padding: 2px 6px; 
+      font-size: 10px; 
+      font-weight: bold; 
+      border-radius: 3px; 
+      color: #fff; 
+    }
+    .pro { 
+      background-color: #47a847; 
+    }
+
+    /* Botão Compacto na Tabela */
+    .ficha-btn {
+      background-color: #262626;
+      color: #00a8ff;
+      border: 1px solid #00a8ff;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 3px;
+      text-decoration: none;
+      display: inline-block;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .ficha-btn:hover {
+      background-color: #00a8ff;
+      color: #fff;
+    }
+
+    .footer-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #aaa;
+      margin-top: 15px;
+      border-top: 1px solid #2d2d2d;
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="main-header">MOTORSPORT DATABASE CENTRE</div>
+
+  <h2>Dakar 2027 - Portugal, Marrocos</h2>
+  
+  <div class="filter-bar">
+    <p>Entry List Oficial</p>
+    <div class="filter-group">
+      <label for="categoryFilter">Filtrar Categoria:</label>
+      <select id="categoryFilter" class="category-select" onchange="filtrarCategoria()">
+        <option value="ALL">Todas as Categorias</option>
+        <option value="T1+">T1+</option>
+        <option value="T1.1">T1.1</option>
+        <option value="T1.2">T1.2</option>
+        <option value="T1.U">T1.U</option>
+        <option value="Stock">Stock</option>
+        <option value="Street EV">Street EV</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table id="entryTable">
+      <thead>
+        <tr>
+          <th style="text-align: center;">No</th>
+          <th>Driver</th>
+          <th>Marca</th>
+          <th>Modelo</th>
+          <th>Equipe</th>
+          <th>Categoria</th>
+          <th style="text-align: right;">Perfil</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-category="T1+">
+          <td class="pos">200</td>
+          <td class="driver-name">Yazeed All Raghi \ Timo Gottshalk</td>
+          <td class="brand">Toyota</td>
+          <td class="model">GR Hylux T1+ Evo26</td>
+          <td class="team">Over Drive</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_lucas_law.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="T1+">
+          <td class="pos">202</td>
+          <td class="driver-name">Hank Lategan\Brett Cummings</td>
+          <td class="brand">Toyota</td>
+          <td class="model">GR Hylux T1+ Evo26</td>
+          <td class="team">Gazzo Racing</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="Ricardo_civic_fl5.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="T1+">
+          <td class="pos">203</td>
+          <td class="driver-name">Seth Quineito\Andrew Short</td>
+          <td class="brand">Toyota</td>
+          <td class="model">GR Hylux T1+ Evo26</td>
+          <td class="team">Gazzo Racing</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_rizzotto.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="T1+">
+          <td class="pos">203</td>
+          <td class="driver-name">Miura\Armand Monleon</td>
+          <td class="brand">Toyota</td>
+          <td class="model">GR Hylux T1+ Evo26</td>
+          <td class="team">Gazzo Racing</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_cris.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="T1+">
+          <td class="pos">204</td>
+          <td class="driver-name">Eryk Goczcal\Szymon</td>
+          <td class="brand">Ford</td>
+          <td class="model">Raptor T1+</td>
+          <td class="team">Energylandia Rally Team</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_rizzotto.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="T1+">
+          <td class="pos">206</td>
+          <td class="driver-name">Marek Goczcal\Marton</td>
+          <td class="brand">Ford</td>
+          <td class="model">Raptor T1+</td>
+          <td class="team">Energylandia Rally Team</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+
+        <tr data-category="T1.2">
+          <td class="pos">207</td>
+          <td class="driver-name">Ceccaldi\Crespo</td>
+          <td class="brand">Optimus</td>
+          <td class="model">MD</td>
+          <td class="team">JLC Racing</td>
+          <td><span class="badge pro">T1.2</span></td>
+          <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+
+        <tr data-category="T1+">
+          <td class="pos">208</td>
+          <td class="driver-name">Variawa\Charan Moore</td>
+          <td class="brand">Toyota</td>
+          <td class="model">GR Hylux T1+ Evo26 </td>
+          <td class="team">Gazzo Racing SA</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+
+         <tr data-category="T1+">
+          <td class="pos">209</td>
+          <td class="driver-name">Michael Gozcal\Paolo Ceci</td>
+          <td class="brand">Ford</td>
+          <td class="model">Raptor T1+</td>
+          <td class="team">Energylandia Rally Team</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+
+         <tr data-category="T1+">
+          <td class="pos">210</td>
+          <td class="driver-name">Herman Garces\Juan Latrach</td>
+          <td class="brand">Toyota</td>
+          <td class="model">GR Hylux T1+</td>
+          <td class="team">Over Drive</td>
+          <td><span class="badge pro">T1+</span></td>
+          <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-info">
+    <strong>Ano: 2026</strong>
+    <span>Serra do Rio do Rastro (SC)</span>
+  </div>
+</div>
+
+<script>
+  function filtrarCategoria() {
+    const categoriaSelecionada = document.getElementById('categoryFilter').value;
+    const linhas = document.querySelectorAll('#entryTable tbody tr');
+
+    linhas.forEach(linha => {
+      const categoriaLinha = linha.getAttribute('data-category');
+      if (categoriaSelecionada === 'ALL' || categoriaLinha === categoriaSelecionada) {
+        linha.style.display = '';
+      } else {
+        linha.style.display = 'none';
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
