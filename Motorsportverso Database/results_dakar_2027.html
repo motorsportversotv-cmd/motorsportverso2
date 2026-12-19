@@ -256,6 +256,129 @@
       border-top: 1px solid #2d2d2d;
       padding-top: 12px;
     }
+
+    .last-news {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.last-news__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.last-news__header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.last-news__filters {
+  display: flex;
+  gap: 8px;
+}
+
+.last-news__filters button {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.last-news__filters button.is-active,
+.last-news__filters button:hover {
+  border-color: #2b88d8;
+  color: #ffffff;
+}
+
+.last-news__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.news-card {
+  background: #16191d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.news-card__media {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  object-fit: cover;
+  background: #0b0d10;
+}
+
+.news-card__body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.news-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.news-card__badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+
+.news-card__badge--instagram {
+  background: rgba(225, 48, 108, 0.18);
+  color: #ff7aa8;
+}
+
+.news-card__badge--tumblr {
+  background: rgba(43, 136, 216, 0.18);
+  color: #6ab4f5;
+}
+
+.news-card__text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.news-card__link {
+  margin-top: auto;
+  align-self: flex-start;
+  color: #2b88d8;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.news-card__link:hover {
+  text-decoration: underline;
+}
+
+
+    
   </style>
 </head>
 <body>
@@ -608,6 +731,21 @@
 
   // Inicialização ao carregar a página
   filtrarCategoria();
+
+  <section class="last-news">
+  <div class="last-news__header">
+    <h2>Last News</h2>
+    <div class="last-news__filters">
+      <button type="button" class="is-active" data-filter="all">Tudo</button>
+      <button type="button" data-filter="instagram">Instagram</button>
+      <button type="button" data-filter="tumblr">Tumblr</button>
+    </div>
+  </div>
+
+  <div class="last-news__grid" id="lastNewsGrid">
+    <!-- Os cards são preenchidos via JS (API/JSON) ou manualmente -->
+  </div>
+</section>
 </script>
 
 </body>
