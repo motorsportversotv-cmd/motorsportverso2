@@ -310,7 +310,9 @@ const MAPA_PAISES = {
   "malasia": { code: "my", nome: "Malásia" },
   "malaysia": { code: "my", nome: "Malásia" },
   "sepang": { code: "my", nome: "Malásia" },
-  "kuala lumpur": { code: "my", nome: "Malásia" }
+  "kuala lumpur": { code: "my", nome: "Malásia" },
+  "new zealand": { code: "nz", nome: "Nova Zelândia" },
+  "marrocos": { code: "ma", nome: "Marrocos" }
 };
 
 function normalizarChave(texto = "") {
@@ -342,6 +344,13 @@ function renderLocalComBandeira(localTexto = "") {
 }
 
 const programacoesFDS = {
+  "Dakar_Rally": {
+    titulo: "Rally Dakar 2027",
+    sessoes: [
+      { dia: "Sábado (09/01)", sessao: "Prólogo / Largada Oficial", hora: "A confirmar", canal: "L'Équipe / Sportv 4 ou 5 PT" },
+      { dia: "Sexta (22/01)", sessao: "Última Etapa e Pódio", hora: "A confirmar", canal: "Resumo ESPN 3 ou 4" }
+    ]
+  },
   "porsche-500km": {
     titulo: "500 KM de Interlagos — Porsche Cup Brasil",
     sessoes: [
@@ -351,10 +360,10 @@ const programacoesFDS = {
     ]
   },
   "rally-pr": {
-    titulo: "RallyPR-Sprint — Balsa Nova",
+    titulo: "Race of Champions — New Zealand",
     sessoes: [
-      { dia: "Sexta (04/12)", sessao: "Reconhecimento e Shakedown", hora: "14:00", canal: "Sem transmissão" },
-      { dia: "Sábado (05/12)", sessao: "Especiais SS1 a SS4", hora: "08:30", canal: "Sem transmissão confirmada" }
+      { dia: "Sábado (09/01)", sessao: "Copa das Nações", hora: "A confirmar", canal: "TBC" },
+      { dia: "Domingo (10/01)", sessao: "Campeão dos Campeões", hora: "A confirmar", canal: "TBC" }
     ]
   },
   "gtwc-sprint": {
@@ -452,8 +461,35 @@ document.addEventListener("DOMContentLoaded", () => {
   fimFDS.setHours(23, 59, 59, 999);
 
   function parseDataBR(str) {
-    const [dia, mes, ano] = str.trim().split('/').map(Number);
+    const [dia, mes, ano] = str.trim().split("/").map(Number);
     return new Date(ano, mes - 1, dia);
+  }
+
+  function parseIntervaloBR(str) {
+    const partes = str.split("-").map(p => p.trim());
+
+    if (partes.length === 1) {
+      const inicio = parseDataBR(partes[0]);
+      const fim = new Date(inicio);
+      fim.setHours(23, 59, 59, 999);
+      return { dataInicio: inicio, dataFim: fim };
+    }
+
+    // Intervalo abreviado: ex. "09-22/01/2027"
+    if (!partes[0].includes("/") && partes[1].includes("/")) {
+      const [, mesFim, anoFim] = partes[1].split("/").map(Number);
+      const diaInicio = Number(partes[0]);
+      const inicio = new Date(anoFim, mesFim - 1, diaInicio);
+      const fim = parseDataBR(partes[1]);
+      fim.setHours(23, 59, 59, 999);
+      return { dataInicio: inicio, dataFim: fim };
+    }
+
+    // Intervalo completo: ex. "11/11/2026 - 15/11/2026"
+    const inicio = parseDataBR(partes[0]);
+    const fim = parseDataBR(partes[1]);
+    fim.setHours(23, 59, 59, 999);
+    return { dataInicio: inicio, dataFim: fim };
   }
 
   document.querySelectorAll("#corpo-calendario tr").forEach(tr => {
@@ -461,10 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!celulaData) return;
 
     const dataTexto = celulaData.textContent.trim();
-    const partes = dataTexto.split("-");
-    const dataInicio = parseDataBR(partes[0]);
-    const dataFim = partes[1] ? parseDataBR(partes[1]) : new Date(dataInicio);
-    dataFim.setHours(23, 59, 59, 999);
+    const { dataInicio, dataFim } = parseIntervaloBR(dataTexto);
 
     let badgeHTML = "";
     if (hoje >= dataInicio && hoje <= dataFim) {
