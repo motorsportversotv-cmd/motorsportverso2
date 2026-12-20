@@ -156,6 +156,7 @@
         .edicoes-group {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 6px;
         }
 
@@ -169,11 +170,48 @@
             font-weight: 600;
             text-decoration: none;
             transition: all 0.2s;
+            display: inline-block;
         }
 
         .edicao-pill:hover {
             border-color: #04d361;
             color: #04d361;
+        }
+
+        /* Botão e lista "Outros anos" */
+        .outros-anos-details {
+            display: inline-block;
+            position: relative;
+        }
+
+        .outros-anos-btn {
+            background-color: #29292e;
+            color: #04d361;
+            border: 1px solid #04d361;
+            border-radius: 5px;
+            padding: 4px 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .outros-anos-btn::-webkit-details-marker {
+            display: none;
+        }
+
+        .outros-anos-btn:hover {
+            background-color: #04d361;
+            color: #121214;
+        }
+
+        .outros-anos-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
         }
 
         a.link-evento {
@@ -362,17 +400,38 @@
             filtrados.forEach(grupo => {
                 const tr = document.createElement('tr');
                 const principal = grupo.edicoes[0];
+                const outrosAnos = grupo.edicoes.slice(1);
 
-                const pillsHtml = grupo.edicoes.map(ed => `
-                    <a href="${ed.link}" class="edicao-pill" title="${ed.circuito}">
-                        ${ed.ano} · ${ed.circuito}
-                    </a>
-                `).join('');
+                let edicoesHtml = `
+                    <div class="edicoes-group">
+                        <a href="${principal.link}" class="edicao-pill" title="${principal.circuito}">
+                            ${principal.ano} · ${principal.circuito}
+                        </a>
+                `;
+
+                if (outrosAnos.length > 0) {
+                    const outrosPills = outrosAnos.map(ed => `
+                        <a href="${ed.link}" class="edicao-pill" title="${ed.circuito}">
+                            ${ed.ano} · ${ed.circuito}
+                        </a>
+                    `).join('');
+
+                    edicoesHtml += `
+                        <details class="outros-anos-details">
+                            <summary class="outros-anos-btn">Outros anos (${outrosAnos.length})</summary>
+                            <div class="outros-anos-lista">
+                                ${outrosPills}
+                            </div>
+                        </details>
+                    `;
+                }
+
+                edicoesHtml += `</div>`;
 
                 tr.innerHTML = `
                     <td><strong><a href="${principal.link}" class="link-evento">${grupo.nome}</a></strong></td>
                     <td><span class="categoria-tag">${grupo.categoria}</span></td>
-                    <td><div class="edicoes-group">${pillsHtml}</div></td>
+                    <td>${edicoesHtml}</td>
                     <td><a href="${principal.link}" class="edicao-pill">Abrir ${principal.ano}</a></td>
                 `;
                 tabelaEventos.appendChild(tr);
@@ -405,7 +464,7 @@
                 statusDot.classList.remove('online');
                 statusText.innerText = 'Servidor Java Desconectado';
 
-                eventosAgrupadosCache = agruparEventos(eventosPadrao);
+                eventosAgrupadosCache = agrupar
                 atualizarFiltroCategorias(eventosAgrupadosCache);
                 renderizarEventos(eventosAgrupadosCache);
             }
