@@ -25,24 +25,30 @@
         .nav-links {
             list-style: none;
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
             margin: 0;
             padding: 0;
         }
 
-        .nav-links li { position: relative; }
+        .nav-links li {
+            position: relative;
+        }
 
         .nav-links a {
             color: #fff;
             text-decoration: none;
-            padding: 20px;
+            padding: 20px 15px;
             display: block;
             font-weight: bold;
             font-size: 14px;
             transition: 0.3s;
         }
 
-        .nav-links a:hover { color: #00d4ff; background: rgba(255,255,255,0.05); }
+        .nav-links a:hover {
+            color: #00d4ff;
+            background: rgba(255,255,255,0.05);
+        }
 
         /* Submenus */
         .dropdown-content {
@@ -52,9 +58,12 @@
             min-width: 220px;
             border: 1px solid #007bff;
             box-shadow: 0px 10px 20px rgba(0,0,0,0.5);
+            z-index: 1001;
         }
 
-        .dropdown:hover .dropdown-content { display: block; }
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
 
         .dropdown-content a {
             padding: 12px 20px;
@@ -62,34 +71,40 @@
             border-bottom: 1px solid #1a1a1a;
         }
 
-        .banner img { width: 100%; height: auto; display: block; border-bottom: 4px solid #007bff; }
+        .banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 4px solid #007bff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: #aaa;
+        }
     </style>
 </head>
 <body>
 
- <nav class="navbar">
-    <ul class="nav-links">
-        <!-- Item da Home -->
-        <li><a href="home.html">Home</a></li>
-        <!-- Item da Programação corrigido -->
-        <li><a href="Programação TV.html">Programação TV</a></li>
-     <li><a href="Motorsportverso Database/Motorsportverso Database.html">Motorsportverso database</a></li>
-     <li><a href="ac_track_gerador.html">Gerador Tracks Assetto Corsa</a></li>
-     <li><a href="compilador_jogos.html">Compilador jogos</a></li>
-     <li><a href="Streaming/streaming.html">Streaming</a></li>
-     li><a href="Streaming/painel_de_controle.html">Painel de controle</a></li>
-        
-            
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="Motorsportverso Database/Motorsportverso Database.html">Motorsportverso database</a></li>
+            <li><a href="Streaming/streaming.html">Streaming</a></li>
+            <li><a href="Streaming/painel_de_controle.html">Painel de controle</a></li>
+
             <li class="dropdown">
                 <a href="#">Rally & WRC ▾</a>
                 <div class="dropdown-content">
                     <a href="WRC.html">WRC</a>
                     <a href="Rally.html">Rally Geral</a>
-                     <a href="BR de Rally.html">BR de Rally</a>
+                    <a href="BR de Rally.html">BR de Rally</a>
                     <a href="Rallypr.html">Rallypr</a>
                     <a href="ARA Rally.html">ARA Rally</a>
                     <a href="Fia Codassur.html">Fia Codassur</a>
-                     <a href="Fia Extreme H.html">Fia Extreme H</a>
+                    <a href="Fia Extreme H.html">Fia Extreme H</a>
                 </div>
             </li>
 
@@ -100,6 +115,7 @@
                     <a href="IMSA.html">IMSA</a>
                     <a href="endurance nacional.html">Endurance Nacional</a>
                     <a href="24h Le Mans.html">24h Le Mans</a>
+                    <a href="1000 milhas do Brasil.html">1000 Milhas do Brasil</a>
                 </div>
             </li>
 
@@ -110,68 +126,39 @@
                     <a href="Stock car.html">Stock Car</a>
                     <a href="TCR Brasil.html">TCR Brasil</a>
                     <a href="Supercars Australia.html">Supercars Australia</a>
-
-                    
-            <li class="dropdown">
-           <a href="#">Rally Raid ▾</a>
-         <div class="dropdown-content">
-        <a href="Baja rally.html">Baja Rally</a>
-        <a href="Rally Raid.html">Rally Raid Geral</a>    
-        <a href="Dakar rally.html">Dakar Rally</a>
-        <a href="Mitsubishi Cup.html">Mitsubishi Cup</a>
-        <a href="Rally dos sertoes.html">Rally dos Sertões</a>
-        <a href="Rally Sarr ARG.html">Rally Sarr ARG</a>
-        <a href="Brasileiro.html">Brasileiro</a>
-    </div>
-  <li class="dropdown">
-           <a href="#">Rallycross ▾</a>
-         <div class="dropdown-content">
-         <a href="Word RX Cup.html">Word RX Cup</a>
-        <a href="Euro RX.html">Euro RX</a>
-        <a href="Rally X Euro.html">Rally X Euro</a>
-        <a href="Rally X USA.html">Rally X USA</a>
-    </div>
-
-              <li class="dropdown">
-           <a href="#">Hill Climb ▾</a>
-         <div class="dropdown-content">
-         <a href="Hill Climb.html">Hill Climb</a>
-        <a href="Pikes Peak Hill Climb.html">Pikes Peak 
-        <a href="Goodwood Hill Climb.html">Goodwood Hill Climb</a>
-        <a href="Hill Climb Brasil.html">Hill Climb Brasil</a>
-    </div>   
-</li>
-        </div>
-              <li class="dropdown">
-           <a href="#">GT Racing ▾</a>
-         <div class="dropdown-content">
-         <a href="GT Racing.html">GT Racing</a> 
-         <a href="Hill Climb.html">GTWC Europe</a>
-         <a href="Hill Climb.html">GTWC America</a>
-        <a href="Hill Climb.html">DTM</a>  
-        <a href="Pikes Peak Hill Climb.html">IGTC</a>
-        <a href="Goodwood Hill Climb.html">24h Nurburgring</a>
-        <a href="Hill Climb Brasil.html">GT Series Cup BR</a>
-        <a href="Hill Climb Brasil.html">GT3 Revival Series</a>
-      
-             
-<li class="dropdown">
-           <a href="#">Historias ▾</a>
-           <a href="Historias.html">Historias</a>
-<li class="dropdown">
-           <a href="#">Classic ▾</a>
-           <a href="Classic Race.html">Classic</a>
-  <li class="dropdown">
-           <a href="#">EV Racing ▾</a>
-           <a href="EV Racing.html">EV Racing</a>           
-    </div>   
-</li>      
-
-        <!-- NOVA ABA CALENDÁRIOS -->
-        <li class="dropdown">
-                    <a href="calendarios.html">Calendários>
                 </div>
             </li>
+
+            <li class="dropdown">
+                <a href="#">Rallycross ▾</a>
+                <div class="dropdown-content">
+                    <a href="Word RX Cup.html">Word RX Cup</a>
+                    <a href="Euro RX.html">Euro RX</a>
+                    <a href="Rally X Euro.html">Rally X Euro</a>
+                    <a href="Rally X USA.html">Rally X USA</a>
+                </div>
+            </li>
+
+            <li class="dropdown">
+                <a href="#">GT Racing ▾</a>
+                <div class="dropdown-content">
+                    <a href="GT Racing.html">GT Racing</a>
+                    <a href="Hill Climb.html">GTWC Europe</a>
+                    <a href="Hill Climb.html">GTWC America</a>
+                    <a href="Hill Climb.html">DTM</a>
+                    <a href="Pikes Peak Hill Climb.html">IGTC</a>
+                    <a href="Goodwood Hill Climb.html">24h Nurburgring</a>
+                    <a href="Hill Climb Brasil.html">GT Series Cup BR</a>
+                    <a href="Hill Climb Brasil.html">GT3 Revival Series</a>
+                </div>
+            </li>
+
+            <li><a href="Historias.html">Historias</a></li>
+            <li><a href="Classic Race.html">Classic</a></li>
+            <li><a href="EV Racing.html">EV Racing</a></li>
+
+            <!-- ABA CALENDÁRIOS -->
+            <li><a href="calendarios.html">Calendários</a></li>
         </ul>
     </nav>
 
@@ -179,20 +166,10 @@
         <img src="./img/583917808_122112009747006386_4616743923186506117_n.jpg" alt="Banner">
     </header>
 
+    <footer>
+        © 2026 Motorsportverso2 All rights reserved.
+    </footer>
 
-        
-
-
-
-
-
-<header class="banner">
-    <!-- Seu banner atual -->
-    <img src="./img/583917808_122112009747006386_4616743923186506117_n.jpg" alt="Banner">
-</header>
-
-
-          @ 2026 Motorsportverso2 All rights reserved.
 </body>
 </html>
 
