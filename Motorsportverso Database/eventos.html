@@ -34,7 +34,6 @@
             font-size: 1.8rem;
         }
 
-        /* Status da Telemetria */
         .status-badge {
             display: flex;
             align-items: center;
@@ -60,7 +59,6 @@
             box-shadow: 0 0 8px #04d361;
         }
 
-        /* Navegação */
         nav {
             margin-bottom: 25px;
             display: flex;
@@ -79,7 +77,6 @@
             color: #04d361;
         }
 
-        /* Barra de filtro de evento */
         .toolbar {
             display: flex;
             justify-content: space-between;
@@ -110,7 +107,6 @@
             cursor: pointer;
         }
 
-        /* Tabela de Eventos */
         .table-container {
             background-color: #202024;
             border-radius: 8px;
@@ -178,10 +174,8 @@
             color: #04d361;
         }
 
-        /* Botão e lista "Outros anos" */
         .outros-anos-details {
             display: inline-block;
-            position: relative;
         }
 
         .outros-anos-btn {
@@ -278,7 +272,6 @@
         const tabelaEventos = document.getElementById('tabelaEventos');
         const filtroCategoria = document.getElementById('filtroCategoria');
 
-        // Eventos padrão com event_key para unir edições do mesmo evento
         const eventosPadrao = [
             {
                 eventKey: "dakar-rally",
@@ -318,9 +311,9 @@
 
         function normalizarChaveEvento(evento) {
             if (evento.eventKey || evento.event_slug) {
-                return (evento.eventKey || evento.event_slug).toString().toLowerCase().trim();
+                return String(evento.eventKey || evento.event_slug).toLowerCase().trim();
             }
-            const nomeBase = (evento.nome || evento.evento || 'evento')
+            const nomeBase = String(evento.nome || evento.evento || 'evento')
                 .replace(/\s*-\s*(cars|motos|trucks|entry list|resultados).*$/i, '')
                 .toLowerCase()
                 .trim();
@@ -338,13 +331,13 @@
 
             lista.forEach(item => {
                 const key = normalizarChaveEvento(item);
-                const nomeLimpo = (item.nome || item.evento || 'Evento')
+                const nomeLimpo = String(item.nome || item.evento || 'Evento')
                     .replace(/\s*-\s*cars$/i, '')
                     .trim();
                 const categoria = item.categoria || 'Geral';
                 const ano = extrairAno(item);
                 const circuito = item.circuito || item.local || '-';
-                const link = item.link || 'Friends_Hill_climb_Rio_do_rastro_2026.html';
+                const link = item.link || item.url || 'Friends_Hill_climb_Rio_do_rastro_2026.html';
 
                 if (!mapa.has(key)) {
                     mapa.set(key, {
@@ -419,9 +412,7 @@
                     edicoesHtml += `
                         <details class="outros-anos-details">
                             <summary class="outros-anos-btn">Outros anos (${outrosAnos.length})</summary>
-                            <div class="outros-anos-lista">
-                                ${outrosPills}
-                            </div>
+                            <div class="outros-anos-lista">${outrosPills}</div>
                         </details>
                     `;
                 }
@@ -442,31 +433,37 @@
             renderizarEventos(eventosAgrupadosCache);
         });
 
+        function aplicarLista(listaEventos, online) {
+            statusDot.classList.toggle('online', online);
+            statusText.innerText = online ? 'Servidor Java Conectado' : 'Servidor Java Desconectado';
+
+            eventosAgrupadosCache = agruparEventos(listaEventos);
+            atualizarFiltroCategorias(eventosAgrupadosCache);
+            renderizarEventos(eventosAgrupadosCache);
+        }
+
         async function carregarEventos() {
+            // Renderiza imediatamente para não ficar preso em "A carregar..."
+            aplicarLista(eventosPadrao, false);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
+
             try {
-                const resposta = await fetch(API_URL);
+                const resposta = await fetch(API_URL, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
                 if (!resposta.ok) {
-                    throw new Error(`Servidor respondeu com status ${resposta.status}`);
+                    throw new Error(`Status ${resposta.status}`);
                 }
 
                 const dados = await resposta.json();
                 const eventosApi = Array.isArray(dados) ? dados : [];
-
-                statusDot.classList.add('online');
-                statusText.innerText = 'Servidor Java Conectado';
-
-                const combinados = [...eventosPadrao, ...eventosApi];
-                eventosAgrupadosCache = agruparEventos(combinados);
-                atualizarFiltroCategorias(eventosAgrupadosCache);
-                renderizarEventos(eventosAgrupadosCache);
+                aplicarLista([...eventosPadrao, ...eventosApi], true);
             } catch (erro) {
-                console.error('Erro ao conectar ao Java:', erro);
-                statusDot.classList.remove('online');
-                statusText.innerText = 'Servidor Java Desconectado';
-
-                eventosAgrupadosCache = agrupar
-                atualizarFiltroCategorias(eventosAgrupadosCache);
-                renderizarEventos(eventosAgrupadosCache);
+                clearTimeout(timeoutId);
+                console.warn('Fallback local ativo:', erro);
+                aplicarLista(eventosPadrao, false);
             }
         }
 
