@@ -79,6 +79,37 @@
             color: #04d361;
         }
 
+        /* Barra de filtro de evento */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .toolbar h2 {
+            font-size: 1.25rem;
+        }
+
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls select {
+            background-color: #121214;
+            color: #e1e1e6;
+            border: 1px solid #323238;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
         /* Tabela de Eventos */
         .table-container {
             background-color: #202024;
@@ -97,6 +128,7 @@
         th, td {
             padding: 12px 16px;
             border-bottom: 1px solid #29292e;
+            vertical-align: middle;
         }
 
         th {
@@ -118,6 +150,30 @@
             border-radius: 4px;
             font-size: 0.8rem;
             font-weight: bold;
+            display: inline-block;
+        }
+
+        .edicoes-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .edicao-pill {
+            background-color: #121214;
+            color: #e1e1e6;
+            border: 1px solid #3a3a44;
+            border-radius: 5px;
+            padding: 4px 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .edicao-pill:hover {
+            border-color: #04d361;
+            color: #04d361;
         }
 
         a.link-evento {
@@ -149,21 +205,28 @@
     </nav>
 
     <main class="table-container">
-        <h2>Calendário de Eventos</h2>
-        <br>
+        <div class="toolbar">
+            <h2>Calendário de Eventos (Unificado por Evento)</h2>
+            <div class="filter-controls">
+                <label for="filtroCategoria" style="color: #a8a8b3; font-size: 0.9rem;">Categoria:</label>
+                <select id="filtroCategoria">
+                    <option value="ALL">Todas</option>
+                </select>
+            </div>
+        </div>
+
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Evento / Etapa</th>
+                    <th>Evento</th>
                     <th>Categoria</th>
-                    <th>Circuito / Local</th>
-                    <th>Data</th>
+                    <th>Edições / Locais</th>
+                    <th>Acesso Rápido</th>
                 </tr>
             </thead>
             <tbody id="tabelaEventos">
                 <tr>
-                    <td colspan="5" style="text-align: center; color: #a8a8b3;">A carregar dados do servidor Java...</td>
+                    <td colspan="4" style="text-align: center; color: #a8a8b3;">A carregar dados do servidor Java...</td>
                 </tr>
             </tbody>
         </table>
@@ -175,90 +238,176 @@
         const statusDot = document.getElementById('statusDot');
         const statusText = document.getElementById('statusText');
         const tabelaEventos = document.getElementById('tabelaEventos');
+        const filtroCategoria = document.getElementById('filtroCategoria');
 
-        // Eventos padrão estáticos
+        // Eventos padrão com event_key para unir edições do mesmo evento
         const eventosPadrao = [
             {
-                id: 1,
-                nome: "Dakar Rally-Cars",
+                eventKey: "dakar-rally",
+                nome: "Dakar Rally",
                 categoria: "Off Road / Rally Raid",
+                ano: "1979",
+                circuito: "Paris → Dakar",
+                link: "results_dakar_1979.html"
+            },
+            {
+                eventKey: "dakar-rally",
+                nome: "Dakar Rally",
+                categoria: "Off Road / Rally Raid",
+                ano: "2027",
                 circuito: "Portugal / Marrocos",
-                data: "2027",
                 link: "results_dakar_2027.html"
             },
             {
-                id: 2,
-                nome: "Word RX Cup",
+                eventKey: "world-rx-cup",
+                nome: "World RX Cup",
                 categoria: "Off Road / Rallycross",
+                ano: "2026",
                 circuito: "Jakarta",
-                data: "2026",
                 link: "results_word_rx_cup_jakarta_2026.html"
             },
             {
-                id: 3,
+                eventKey: "roc",
                 nome: "ROC",
                 categoria: "Race of Champions",
+                ano: "2025",
                 circuito: "Australia",
-                data: "2025",
                 link: "race_of_champions_2025.html"
             }
         ];
 
-        function renderizarEventos(listaEventos) {
+        let eventosAgrupadosCache = [];
+
+        function normalizarChaveEvento(evento) {
+            if (evento.eventKey || evento.event_slug) {
+                return (evento.eventKey || evento.event_slug).toString().toLowerCase().trim();
+            }
+            const nomeBase = (evento.nome || evento.evento || 'evento')
+                .replace(/\s*-\s*(cars|motos|trucks|entry list|resultados).*$/i, '')
+                .toLowerCase()
+                .trim();
+            return nomeBase || 'evento';
+        }
+
+        function extrairAno(evento) {
+            if (evento.ano || evento.year) return String(evento.ano || evento.year);
+            const match = String(evento.data || '').match(/\d{4}/);
+            return match ? match[0] : 'Edição';
+        }
+
+        function agruparEventos(lista) {
+            const mapa = new Map();
+
+            lista.forEach(item => {
+                const key = normalizarChaveEvento(item);
+                const nomeLimpo = (item.nome || item.evento || 'Evento')
+                    .replace(/\s*-\s*cars$/i, '')
+                    .trim();
+                const categoria = item.categoria || 'Geral';
+                const ano = extrairAno(item);
+                const circuito = item.circuito || item.local || '-';
+                const link = item.link || 'Friends_Hill_climb_Rio_do_rastro_2026.html';
+
+                if (!mapa.has(key)) {
+                    mapa.set(key, {
+                        eventKey: key,
+                        nome: nomeLimpo,
+                        categoria,
+                        edicoes: []
+                    });
+                }
+
+                const grupo = mapa.get(key);
+                const jaExiste = grupo.edicoes.some(ed => ed.ano === ano && ed.link === link);
+                if (!jaExiste) {
+                    grupo.edicoes.push({ ano, circuito, link });
+                }
+            });
+
+            return Array.from(mapa.values()).map(grupo => {
+                grupo.edicoes.sort((a, b) => String(b.ano).localeCompare(String(a.ano)));
+                return grupo;
+            });
+        }
+
+        function atualizarFiltroCategorias(grupos) {
+            const valorAtual = filtroCategoria.value;
+            const categorias = [...new Set(grupos.map(g => g.categoria))].sort();
+
+            filtroCategoria.innerHTML = `<option value="ALL">Todas</option>` +
+                categorias.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+
+            if (categorias.includes(valorAtual)) {
+                filtroCategoria.value = valorAtual;
+            }
+        }
+
+        function renderizarEventos(grupos) {
+            const catSelecionada = filtroCategoria.value;
+            const filtrados = catSelecionada === 'ALL'
+                ? grupos
+                : grupos.filter(g => g.categoria === catSelecionada);
+
             tabelaEventos.innerHTML = '';
 
-            if (!Array.isArray(listaEventos) || listaEventos.length === 0) {
+            if (!filtrados.length) {
                 tabelaEventos.innerHTML = `
                     <tr>
-                        <td colspan="5" style="text-align: center; color: #a8a8b3;">Nenhum evento encontrado.</td>
+                        <td colspan="4" style="text-align: center; color: #a8a8b3;">Nenhum evento encontrado.</td>
                     </tr>
                 `;
                 return;
             }
 
-            listaEventos.forEach(evento => {
+            filtrados.forEach(grupo => {
                 const tr = document.createElement('tr');
-                const link = evento.link || 'Friends_Hill_climb_Rio_do_rastro_2026.html';
+                const principal = grupo.edicoes[0];
+
+                const pillsHtml = grupo.edicoes.map(ed => `
+                    <a href="${ed.link}" class="edicao-pill" title="${ed.circuito}">
+                        ${ed.ano} · ${ed.circuito}
+                    </a>
+                `).join('');
 
                 tr.innerHTML = `
-                    <td>${evento.id ?? '-'}</td>
-                    <td><strong><a href="${link}" class="link-evento">${evento.nome || evento.evento || '-'}</a></strong></td>
-                    <td><span class="categoria-tag">${evento.categoria || 'Geral'}</span></td>
-                    <td>${evento.circuito || evento.local || '-'}</td>
-                    <td>${evento.data || '-'}</td>
+                    <td><strong><a href="${principal.link}" class="link-evento">${grupo.nome}</a></strong></td>
+                    <td><span class="categoria-tag">${grupo.categoria}</span></td>
+                    <td><div class="edicoes-group">${pillsHtml}</div></td>
+                    <td><a href="${principal.link}" class="edicao-pill">Abrir ${principal.ano}</a></td>
                 `;
                 tabelaEventos.appendChild(tr);
             });
         }
 
+        filtroCategoria.addEventListener('change', () => {
+            renderizarEventos(eventosAgrupadosCache);
+        });
+
         async function carregarEventos() {
             try {
                 const resposta = await fetch(API_URL);
-
                 if (!resposta.ok) {
                     throw new Error(`Servidor respondeu com status ${resposta.status}`);
                 }
 
                 const dados = await resposta.json();
-                let eventos = Array.isArray(dados) ? dados : [];
+                const eventosApi = Array.isArray(dados) ? dados : [];
 
                 statusDot.classList.add('online');
                 statusText.innerText = 'Servidor Java Conectado';
 
-                // Garante que os eventos padrão estejam no topo caso não venham da API
-                const faltantes = [...eventosPadrao].reverse().filter(padrao =>
-                    !eventos.some(e => (e.nome || e.evento) === padrao.nome)
-                );
-                eventos = [...faltantes, ...eventos];
-
-                renderizarEventos(eventos);
+                const combinados = [...eventosPadrao, ...eventosApi];
+                eventosAgrupadosCache = agruparEventos(combinados);
+                atualizarFiltroCategorias(eventosAgrupadosCache);
+                renderizarEventos(eventosAgrupadosCache);
             } catch (erro) {
                 console.error('Erro ao conectar ao Java:', erro);
                 statusDot.classList.remove('online');
                 statusText.innerText = 'Servidor Java Desconectado';
 
-                // Exibe os eventos padrão mesmo se o servidor estiver offline
-                renderizarEventos(eventosPadrao);
+                eventosAgrupadosCache = agruparEventos(eventosPadrao);
+                atualizarFiltroCategorias(eventosAgrupadosCache);
+                renderizarEventos(eventosAgrupadosCache);
             }
         }
 
