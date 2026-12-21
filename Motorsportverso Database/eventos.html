@@ -265,137 +265,255 @@
     </main>
 
     <script>
-        const API_URL = 'http://localhost:8080/api/eventos';
+        (function () {
+            const API_URL = 'http://localhost:8080/api/eventos';
 
-        const statusDot = document.getElementById('statusDot');
-        const statusText = document.getElementById('statusText');
-        const tabelaEventos = document.getElementById('tabelaEventos');
-        const filtroCategoria = document.getElementById('filtroCategoria');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const tabelaEventos = document.getElementById('tabelaEventos');
+            const filtroCategoria = document.getElementById('filtroCategoria');
 
-        const eventosPadrao = [
-            {
-                eventKey: "dakar-rally",
-                nome: "Dakar Rally",
-                categoria: "Off Road / Rally Raid",
-                ano: "1979",
-                circuito: "Paris → Dakar",
-                link: "results_paris_dakar-1979.html"
-            },
-            {
-                eventKey: "dakar-rally",
-                nome: "Dakar Rally",
-                categoria: "Off Road / Rally Raid",
-                ano: "2027",
-                circuito: "Portugal / Marrocos",
-                link: "results_dakar_2027.html"
-            },
-            {
-                eventKey: "dakar-rally",
-                nome: "Dakar Rally - Mission 1000",
-                categoria: "Off Road / Rally Raid",
-                ano: "2027",
-                circuito: "Portugal / Marrocos",
-                link: "results_dakar_2027.html"
-            },
-            {
-                eventKey: "world-rx-cup",
-                nome: "World RX Cup",
-                categoria: "Off Road / Rallycross",
-                ano: "2026",
-                circuito: "Jakarta",
-                link: "results_word_rx_cup_jakarta_2026.html"
-            },
-            {
-                eventKey: "roc",
-                nome: "ROC",
-                categoria: "Race of Champions",
-                ano: "2025",
-                circuito: "Australia",
-                link: "race_of_champions_2025.html"
+            const eventosPadrao = [
+                {
+                    eventKey: "dakar-rally",
+                    nome: "Dakar Rally",
+                    categoria: "Off Road / Rally Raid",
+                    ano: "1979",
+                    circuito: "Paris → Dakar",
+                    link: "results_paris_dakar-1979.html"
+                },
+                {
+                    eventKey: "dakar-rally",
+                    nome: "Dakar Rally",
+                    categoria: "Off Road / Rally Raid",
+                    ano: "2027",
+                    circuito: "Portugal / Marrocos",
+                    link: "results_dakar_2027.html"
+                },
+                {
+                    eventKey: "dakar-rally",
+                    nome: "Dakar Rally - Mission 1000",
+                    categoria: "Off Road / Rally Raid",
+                    ano: "2027",
+                    circuito: "Portugal / Marrocos",
+                    link: "results_dakar_2027.html"
+                },
+                {
+                    eventKey: "world-rx-cup",
+                    nome: "World RX Cup",
+                    categoria: "Off Road / Rallycross",
+                    ano: "2026",
+                    circuito: "Jakarta",
+                    link: "results_word_rx_cup_jakarta_2026.html"
+                },
+                {
+                    eventKey: "roc",
+                    nome: "ROC",
+                    categoria: "Race of Champions",
+                    ano: "2025",
+                    circuito: "Australia",
+                    link: "race_of_champions_2025.html"
+                }
+            ];
+
+            let eventosAgrupadosCache = [];
+
+            function escapeHtml(valor) {
+                return String(valor ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             }
-        ];
 
-        let eventosAgrupadosCache = [];
-
-        function escapeHtml(valor) {
-            return String(valor ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function sanitizeLink(url) {
-            const valor = String(url ?? '').trim();
-            if (!valor) return 'Friends_Hill_climb_Rio_do_rastro_2026.html';
-            if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\.html([?#].*)?$)/i.test(valor)) {
-                return valor;
+            function sanitizeLink(url) {
+                const valor = String(url ?? '').trim();
+                if (!valor) return 'Friends_Hill_climb_Rio_do_rastro_2026.html';
+                if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_.-]+\.html([?#].*)?$)/i.test(valor)) {
+                    return valor;
+                }
+                return '#';
             }
-            return '#';
-        }
 
-        function normalizarChaveEvento(evento) {
-            if (evento.eventKey || evento.event_slug) {
-                return String(evento.eventKey || evento.event_slug).toLowerCase().trim();
-            }
-            const nomeBase = String(evento.nome || evento.evento || 'evento')
-                .replace(/\s*-\s*(cars|motos|trucks|entry list|resultados).*$/i, '')
-                .toLowerCase()
-                .trim();
-            return nomeBase || 'evento';
-        }
-
-        function extrairAno(evento) {
-            if (evento.ano || evento.year) return String(evento.ano || evento.year).trim();
-            const match = String(evento.data || '').match(/\d{4}/);
-            return match ? match[0] : 'Edição';
-        }
-
-        function agruparEventos(lista) {
-            const mapa = new Map();
-
-            lista.forEach(item => {
-                if (!item || typeof item !== 'object') return;
-
-                const key = normalizarChaveEvento(item);
-                const nomeLimpo = String(item.nome || item.evento || 'Evento')
-                    .replace(/\s*-\s*cars$/i, '')
+            function normalizarChaveEvento(evento) {
+                if (evento && (evento.eventKey || evento.event_slug)) {
+                    return String(evento.eventKey || evento.event_slug).toLowerCase().trim();
+                }
+                const nomeBase = String((evento && (evento.nome || evento.evento)) || 'evento')
+                    .replace(/\s*-\s*(cars|motos|trucks|entry list|resultados).*$/i, '')
+                    .toLowerCase()
                     .trim();
-                const categoria = String(item.categoria || 'Geral').trim() || 'Geral';
-                const ano = extrairAno(item);
-                const circuito = String(item.circuito || item.local || '-').trim() || '-';
-                const link = sanitizeLink(item.link || item.url || 'Friends_Hill_climb_Rio_do_rastro_2026.html');
+                return nomeBase || 'evento';
+            }
 
-                if (!mapa.has(key)) {
-                    mapa.set(key, {
-                        eventKey: key,
-                        nome: nomeLimpo,
-                        categoria,
-                        edicoes: []
-                    });
-                }
+            function extrairAno(evento) {
+                if (evento && (evento.ano || evento.year)) return String(evento.ano || evento.year).trim();
+                const match = String((evento && evento.data) || '').match(/\d{4}/);
+                return match ? match[0] : 'Edição';
+            }
 
-                const grupo = mapa.get(key);
-                const jaExiste = grupo.edicoes.some(ed => ed.ano === ano && ed.link === link && ed.circuito === circuito);
-                if (!jaExiste) {
-                    grupo.edicoes.push({ ano, circuito, link });
-                }
-            });
+            function agruparEventos(lista) {
+                const mapa = new Map();
+                if (!Array.isArray(lista)) return [];
 
-            return Array.from(mapa.values()).map(grupo => {
-                grupo.edicoes.sort((a, b) => {
-                    const anoA = Number(a.ano);
-                    const anoB = Number(b.ano);
-                    if (!Number.isNaN(anoA) && !Number.isNaN(anoB)) {
-                        return anoB - anoA;
+                lista.forEach(item => {
+                    if (!item || typeof item !== 'object') return;
+
+                    const key = normalizarChaveEvento(item);
+                    const nomeLimpo = String(item.nome || item.evento || 'Evento')
+                        .replace(/\s*-\s*cars$/i, '')
+                        .trim();
+                    const categoria = String(item.categoria || 'Geral').trim() || 'Geral';
+                    const ano = extrairAno(item);
+                    const circuito = String(item.circuito || item.local || '-').trim() || '-';
+                    const link = sanitizeLink(item.link || item.url || 'Friends_Hill_climb_Rio_do_rastro_2026.html');
+
+                    if (!mapa.has(key)) {
+                        mapa.set(key, { eventKey: key, nome: nomeLimpo, categoria, edicoes: [] });
                     }
-                    return String(b.ano).localeCompare(String(a.ano));
-                });
-                return grupo;
-            });
-        }
 
-        function atualizarFiltroCategorias(grupos) {
-            const valorAtual = filtroCategoria.value;
-            const categorias =
+                    const grupo = mapa.get(key);
+                    const jaExiste = grupo.edicoes.some(
+                        ed => ed.ano === ano && ed.link === link && ed.circuito === circuito
+                    );
+                    if (!jaExiste) {
+                        grupo.edicoes.push({ ano, circuito, link });
+                    }
+                });
+
+                return Array.from(mapa.values()).map(grupo => {
+                    grupo.edicoes.sort((a, b) => {
+                        const anoA = Number(a.ano);
+                        const anoB = Number(b.ano);
+                        if (!Number.isNaN(anoA) && !Number.isNaN(anoB)) return anoB - anoA;
+                        return String(b.ano).localeCompare(String(a.ano));
+                    });
+                    return grupo;
+                });
+            }
+
+            function atualizarFiltroCategorias(grupos) {
+                if (!filtroCategoria) return;
+                const valorAtual = filtroCategoria.value;
+                const categorias = [...new Set(grupos.map(g => g.categoria))].sort((a, b) => a.localeCompare(b));
+
+                filtroCategoria.innerHTML = `<option value="ALL">Todas</option>` +
+                    categorias.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+
+                if (categorias.includes(valorAtual)) {
+                    filtroCategoria.value = valorAtual;
+                }
+            }
+
+            function renderizarEventos(grupos) {
+                if (!tabelaEventos) return;
+                const catSelecionada = filtroCategoria ? filtroCategoria.value : 'ALL';
+                const filtrados = catSelecionada === 'ALL'
+                    ? grupos
+                    : grupos.filter(g => g.categoria === catSelecionada);
+
+                if (!filtrados.length) {
+                    tabelaEventos.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #a8a8b3;">Nenhum evento encontrado.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                const linhas = filtrados.map(grupo => {
+                    const principal = grupo.edicoes[0] || { ano: '-', circuito: '-', link: '#' };
+                    const outrosAnos = grupo.edicoes.slice(1);
+
+                    const linkPrincipal = escapeHtml(principal.link);
+                    const nomeGrupo = escapeHtml(grupo.nome);
+                    const categoriaGrupo = escapeHtml(grupo.categoria);
+                    const anoPrincipal = escapeHtml(principal.ano);
+                    const circuitoPrincipal = escapeHtml(principal.circuito);
+
+                    let edicoesHtml = `
+                        <div class="edicoes-group">
+                            <a href="${linkPrincipal}" class="edicao-pill" title="${circuitoPrincipal}">
+                                ${anoPrincipal} · ${circuitoPrincipal}
+                            </a>
+                    `;
+
+                    if (outrosAnos.length > 0) {
+                        const outrosPills = outrosAnos.map(ed => `
+                            <a href="${escapeHtml(ed.link)}" class="edicao-pill" title="${escapeHtml(ed.circuito)}">
+                                ${escapeHtml(ed.ano)} · ${escapeHtml(ed.circuito)}
+                            </a>
+                        `).join('');
+
+                        edicoesHtml += `
+                            <details class="outros-anos-details">
+                                <summary class="outros-anos-btn">Outros anos (${outrosAnos.length})</summary>
+                                <div class="outros-anos-lista">${outrosPills}</div>
+                            </details>
+                        `;
+                    }
+
+                    edicoesHtml += `</div>`;
+
+                    return `
+                        <tr>
+                            <td><strong><a href="${linkPrincipal}" class="link-evento">${nomeGrupo}</a></strong></td>
+                            <td><span class="categoria-tag">${categoriaGrupo}</span></td>
+                            <td>${edicoesHtml}</td>
+                            <td><a href="${linkPrincipal}" class="edicao-pill">Abrir ${anoPrincipal}</a></td>
+                        </tr>
+                    `;
+                });
+
+                tabelaEventos.innerHTML = linhas.join('');
+            }
+
+            function aplicarLista(listaEventos, online) {
+                if (statusDot) statusDot.classList.toggle('online', Boolean(online));
+                if (statusText) {
+                    statusText.innerText = online ? 'Servidor Java Conectado' : 'Servidor Java Desconectado';
+                }
+
+                eventosAgrupadosCache = agruparEventos(listaEventos);
+                atualizarFiltroCategorias(eventosAgrupadosCache);
+                renderizarEventos(eventosAgrupadosCache);
+            }
+
+            async function carregarEventos() {
+                aplicarLista(eventosPadrao, false);
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+                try {
+                    const resposta = await fetch(API_URL, { signal: controller.signal, cache: 'no-store' });
+                    clearTimeout(timeoutId);
+                    if (!resposta.ok) throw new Error(`Status ${resposta.status}`);
+
+                    const dados = await resposta.json();
+                    const eventosApi = Array.isArray(dados)
+                        ? dados
+                        : (Array.isArray(dados?.eventos) ? dados.eventos : []);
+
+                    aplicarLista([...eventosPadrao, ...eventosApi], true);
+                } catch (erro) {
+                    clearTimeout(timeoutId);
+                    console.warn('Fallback local ativo:', erro);
+                    aplicarLista(eventosPadrao, false);
+                }
+            }
+
+            if (filtroCategoria) {
+                filtroCategoria.addEventListener('change', () => renderizarEventos(eventosAgrupadosCache));
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', carregarEventos);
+            } else {
+                carregarEventos();
+            }
+        })();
+    </script>
+</body>
+</html>
