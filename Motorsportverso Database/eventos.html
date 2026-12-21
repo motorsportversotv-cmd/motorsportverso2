@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -353,6 +353,11 @@
                 return match ? match[0] : 'Edição';
             }
 
+            function formatarLabelEdicao(ed) {
+                const sufixoMissao = /mission\s*1000/i.test(ed.nome || '') ? ' · Mission 1000' : '';
+                return `${escapeHtml(ed.ano)} · ${escapeHtml(ed.circuito)}${escapeHtml(sufixoMissao)}`;
+            }
+
             function agruparEventos(lista) {
                 const mapa = new Map();
                 if (!Array.isArray(lista)) return [];
@@ -375,10 +380,10 @@
 
                     const grupo = mapa.get(key);
                     const jaExiste = grupo.edicoes.some(
-                        ed => ed.ano === ano && ed.link === link && ed.circuito === circuito
+                        ed => ed.ano === ano && ed.link === link && ed.circuito === circuito && ed.nome === nomeLimpo
                     );
                     if (!jaExiste) {
-                        grupo.edicoes.push({ ano, circuito, link });
+                        grupo.edicoes.push({ ano, circuito, link, nome: nomeLimpo });
                     }
                 });
 
@@ -423,26 +428,26 @@
                 }
 
                 const linhas = filtrados.map(grupo => {
-                    const principal = grupo.edicoes[0] || { ano: '-', circuito: '-', link: '#' };
+                    const principal = grupo.edicoes[0] || { ano: '-', circuito: '-', link: '#', nome: grupo.nome };
                     const outrosAnos = grupo.edicoes.slice(1);
 
                     const linkPrincipal = escapeHtml(principal.link);
                     const nomeGrupo = escapeHtml(grupo.nome);
                     const categoriaGrupo = escapeHtml(grupo.categoria);
                     const anoPrincipal = escapeHtml(principal.ano);
-                    const circuitoPrincipal = escapeHtml(principal.circuito);
+                    const tituloPrincipal = escapeHtml(principal.nome || principal.circuito);
 
                     let edicoesHtml = `
                         <div class="edicoes-group">
-                            <a href="${linkPrincipal}" class="edicao-pill" title="${circuitoPrincipal}">
-                                ${anoPrincipal} · ${circuitoPrincipal}
+                            <a href="${linkPrincipal}" class="edicao-pill" title="${tituloPrincipal}">
+                                ${formatarLabelEdicao(principal)}
                             </a>
                     `;
 
                     if (outrosAnos.length > 0) {
                         const outrosPills = outrosAnos.map(ed => `
-                            <a href="${escapeHtml(ed.link)}" class="edicao-pill" title="${escapeHtml(ed.circuito)}">
-                                ${escapeHtml(ed.ano)} · ${escapeHtml(ed.circuito)}
+                            <a href="${escapeHtml(ed.link)}" class="edicao-pill" title="${escapeHtml(ed.nome || ed.circuito)}">
+                                ${formatarLabelEdicao(ed)}
                             </a>
                         `).join('');
 
