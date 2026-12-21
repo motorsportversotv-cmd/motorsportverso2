@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Motorsportverso - Eventos</title>
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -290,6 +290,14 @@
                 link: "results_dakar_2027.html"
             },
             {
+                eventKey: "dakar-rally",
+                nome: "Dakar Rally - Mission 1000",
+                categoria: "Off Road / Rally Raid",
+                ano: "2027",
+                circuito: "Portugal / Marrocos",
+                link: "results_dakar_2027.html"
+            },
+            {
                 eventKey: "world-rx-cup",
                 nome: "World RX Cup",
                 categoria: "Off Road / Rallycross",
@@ -307,16 +315,25 @@
             }
         ];
 
-          {
-                eventKey: "dakar-rally",
-                nome: "Dakar Rally-Mission 1000",
-                categoria: "Off Road / Rally Raid",
-                ano: "2027",
-                circuito: "Portugal / Marrocos",
-                link: "results_dakar_2027.html"
-            },
-
         let eventosAgrupadosCache = [];
+
+        function escapeHtml(valor) {
+            return String(valor ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeLink(url) {
+            const valor = String(url ?? '').trim();
+            if (!valor) return 'Friends_Hill_climb_Rio_do_rastro_2026.html';
+            if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\.html([?#].*)?$)/i.test(valor)) {
+                return valor;
+            }
+            return '#';
+        }
 
         function normalizarChaveEvento(evento) {
             if (evento.eventKey || evento.event_slug) {
@@ -330,7 +347,7 @@
         }
 
         function extrairAno(evento) {
-            if (evento.ano || evento.year) return String(evento.ano || evento.year);
+            if (evento.ano || evento.year) return String(evento.ano || evento.year).trim();
             const match = String(evento.data || '').match(/\d{4}/);
             return match ? match[0] : 'Edição';
         }
@@ -339,14 +356,16 @@
             const mapa = new Map();
 
             lista.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+
                 const key = normalizarChaveEvento(item);
                 const nomeLimpo = String(item.nome || item.evento || 'Evento')
                     .replace(/\s*-\s*cars$/i, '')
                     .trim();
-                const categoria = item.categoria || 'Geral';
+                const categoria = String(item.categoria || 'Geral').trim() || 'Geral';
                 const ano = extrairAno(item);
-                const circuito = item.circuito || item.local || '-';
-                const link = item.link || item.url || 'Friends_Hill_climb_Rio_do_rastro_2026.html';
+                const circuito = String(item.circuito || item.local || '-').trim() || '-';
+                const link = sanitizeLink(item.link || item.url || 'Friends_Hill_climb_Rio_do_rastro_2026.html');
 
                 if (!mapa.has(key)) {
                     mapa.set(key, {
@@ -358,125 +377,25 @@
                 }
 
                 const grupo = mapa.get(key);
-                const jaExiste = grupo.edicoes.some(ed => ed.ano === ano && ed.link === link);
+                const jaExiste = grupo.edicoes.some(ed => ed.ano === ano && ed.link === link && ed.circuito === circuito);
                 if (!jaExiste) {
                     grupo.edicoes.push({ ano, circuito, link });
                 }
             });
 
             return Array.from(mapa.values()).map(grupo => {
-                grupo.edicoes.sort((a, b) => String(b.ano).localeCompare(String(a.ano)));
+                grupo.edicoes.sort((a, b) => {
+                    const anoA = Number(a.ano);
+                    const anoB = Number(b.ano);
+                    if (!Number.isNaN(anoA) && !Number.isNaN(anoB)) {
+                        return anoB - anoA;
+                    }
+                    return String(b.ano).localeCompare(String(a.ano));
+                });
                 return grupo;
             });
         }
 
         function atualizarFiltroCategorias(grupos) {
             const valorAtual = filtroCategoria.value;
-            const categorias = [...new Set(grupos.map(g => g.categoria))].sort();
-
-            filtroCategoria.innerHTML = `<option value="ALL">Todas</option>` +
-                categorias.map(cat => `<option value="${cat}">${cat}</option>`).join('');
-
-            if (categorias.includes(valorAtual)) {
-                filtroCategoria.value = valorAtual;
-            }
-        }
-
-        function renderizarEventos(grupos) {
-            const catSelecionada = filtroCategoria.value;
-            const filtrados = catSelecionada === 'ALL'
-                ? grupos
-                : grupos.filter(g => g.categoria === catSelecionada);
-
-            tabelaEventos.innerHTML = '';
-
-            if (!filtrados.length) {
-                tabelaEventos.innerHTML = `
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: #a8a8b3;">Nenhum evento encontrado.</td>
-                    </tr>
-                `;
-                return;
-            }
-
-            filtrados.forEach(grupo => {
-                const tr = document.createElement('tr');
-                const principal = grupo.edicoes[0];
-                const outrosAnos = grupo.edicoes.slice(1);
-
-                let edicoesHtml = `
-                    <div class="edicoes-group">
-                        <a href="${principal.link}" class="edicao-pill" title="${principal.circuito}">
-                            ${principal.ano} · ${principal.circuito}
-                        </a>
-                `;
-
-                if (outrosAnos.length > 0) {
-                    const outrosPills = outrosAnos.map(ed => `
-                        <a href="${ed.link}" class="edicao-pill" title="${ed.circuito}">
-                            ${ed.ano} · ${ed.circuito}
-                        </a>
-                    `).join('');
-
-                    edicoesHtml += `
-                        <details class="outros-anos-details">
-                            <summary class="outros-anos-btn">Outros anos (${outrosAnos.length})</summary>
-                            <div class="outros-anos-lista">${outrosPills}</div>
-                        </details>
-                    `;
-                }
-
-                edicoesHtml += `</div>`;
-
-                tr.innerHTML = `
-                    <td><strong><a href="${principal.link}" class="link-evento">${grupo.nome}</a></strong></td>
-                    <td><span class="categoria-tag">${grupo.categoria}</span></td>
-                    <td>${edicoesHtml}</td>
-                    <td><a href="${principal.link}" class="edicao-pill">Abrir ${principal.ano}</a></td>
-                `;
-                tabelaEventos.appendChild(tr);
-            });
-        }
-
-        filtroCategoria.addEventListener('change', () => {
-            renderizarEventos(eventosAgrupadosCache);
-        });
-
-        function aplicarLista(listaEventos, online) {
-            statusDot.classList.toggle('online', online);
-            statusText.innerText = online ? 'Servidor Java Conectado' : 'Servidor Java Desconectado';
-
-            eventosAgrupadosCache = agruparEventos(listaEventos);
-            atualizarFiltroCategorias(eventosAgrupadosCache);
-            renderizarEventos(eventosAgrupadosCache);
-        }
-
-        async function carregarEventos() {
-            // Renderiza imediatamente para não ficar preso em "A carregar..."
-            aplicarLista(eventosPadrao, false);
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 3000);
-
-            try {
-                const resposta = await fetch(API_URL, { signal: controller.signal });
-                clearTimeout(timeoutId);
-
-                if (!resposta.ok) {
-                    throw new Error(`Status ${resposta.status}`);
-                }
-
-                const dados = await resposta.json();
-                const eventosApi = Array.isArray(dados) ? dados : [];
-                aplicarLista([...eventosPadrao, ...eventosApi], true);
-            } catch (erro) {
-                clearTimeout(timeoutId);
-                console.warn('Fallback local ativo:', erro);
-                aplicarLista(eventosPadrao, false);
-            }
-        }
-
-        carregarEventos();
-    </script>
-</body>
-</html>
+            const categorias =
