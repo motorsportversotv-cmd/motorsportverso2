@@ -216,3 +216,405 @@
       color: #00a8ff;
     }
     .team {
+      color: #ccc;
+    }
+    .badge {
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 3px;
+      color: #fff;
+    }
+    .pro {
+      background-color: #47a847;
+    }
+    .badge-t12 {
+      background-color: #0077cc;
+    }
+
+    .ficha-btn {
+      background-color: #262626;
+      color: #00a8ff;
+      border: 1px solid #00a8ff;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 3px;
+      text-decoration: none;
+      display: inline-block;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .ficha-btn:hover {
+      background-color: #00a8ff;
+      color: #fff;
+    }
+
+    .footer-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #aaa;
+      margin-top: 15px;
+      border-top: 1px solid #2d2d2d;
+      padding-top: 12px;
+    }
+
+    /* Last News */
+    .last-news {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #2d2d2d;
+      color: #f3f4f6;
+    }
+    .last-news__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .last-news__header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .last-news__filters {
+      display: flex;
+      gap: 8px;
+    }
+    .last-news__filters button {
+      background: #222;
+      color: #cbd5e1;
+      border: 1px solid #3a3a3a;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .last-news__filters button.is-active,
+    .last-news__filters button:hover {
+      border-color: #00a8ff;
+      color: #ffffff;
+    }
+    .last-news__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .news-card {
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .news-card__media {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      object-fit: cover;
+      background: #141414;
+    }
+    .news-card__body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .news-card__meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+    .news-card__badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+    .news-card__badge--instagram {
+      background: rgba(225, 48, 108, 0.2);
+      color: #ff7aa8;
+    }
+    .news-card__badge--tumblr {
+      background: rgba(0, 168, 255, 0.2);
+      color: #67c5ff;
+    }
+    .news-card__text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #e5e7eb;
+    }
+    .news-card__link {
+      margin-top: auto;
+      align-self: flex-start;
+      color: #00a8ff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .news-card__link:hover {
+      text-decoration: underline;
+    }
+    .instagram-embed-wrap {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="main-header">MOTORSPORT DATABASE CENTRE</div>
+
+  <h2>Dakar 2027 - Portugal, Marrocos</h2>
+
+  <!-- Painel de Estatísticas -->
+  <div class="stats-grid">
+    <div class="stat-card" style="display: flex; flex-direction: column; justify-content: center;">
+      <h3>Total de Carros</h3>
+      <div class="stat-total-number" id="statTotal">0</div>
+      <div class="stat-total-label" id="statFilterLabel">Inscritos exibidos</div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Estatísticas por Marca</h3>
+      <div id="statsMarcas"></div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Estatísticas por Modelo</h3>
+      <div id="statsModelos"></div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Estatísticas por Categoria</h3>
+      <div id="statsCategorias"></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <p>Entry List Oficial</p>
+    <div class="filter-group">
+      <label for="categoryFilter">Filtrar Categoria:</label>
+      <select id="categoryFilter" class="category-select" onchange="filtrarCategoria()">
+        <option value="ALL">Todas as Categorias</option>
+        <option value="Car">Car</option>
+        <option value="Truck">Truck</option>
+        <option value="UTV">UTV</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table id="entryTable">
+      <thead>
+        <tr>
+          <th style="text-align: center;">No</th>
+          <th>Driver</th>
+          <th>Marca</th>
+          <th>Modelo</th>
+          <th>Equipe</th>
+          <th>Categoria</th>
+          <th style="text-align: right;">Perfil</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-category="Car" data-brand="Toyota" data-model="GR Hilux T1+ H2">
+          <td class="pos">1020</td>
+          <td class="driver-name">Dania Akel\Sebastien Delauday</td>
+          <td class="brand"><span class="brand-wrap"><img src="Toyota GR.jpeg" alt="Logo Toyota GR" class="brand-logo">Toyota</span></td>
+          <td class="model">GR Hilux T1+ H2</td>
+          <td class="team">Gazzo Racing Europe</td>
+          <td><span class="badge pro">Car</span></td>
+          <td style="text-align: right;"><a href="ficha_lucas_law.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="Car" data-brand="Santana" data-model="400 Phev">
+          <td class="pos">1021</td>
+          <td class="driver-name">Monica e Marta Plaza</td>
+          <td class="brand"><span class="brand-wrap"><img src="santana-motors logo.jpeg" alt="Logo Santana Motors" class="brand-logo brand-logo--santana">Santana</span></td>
+          <td class="model">400 Phev</td>
+          <td class="team">Santana Racing Team</td>
+          <td><span class="badge pro">Car</span></td>
+          <td style="text-align: right;"><a href="Ricardo_civic_fl5.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+        <tr data-category="Truck" data-brand="Man" data-model="TGA">
+          <td class="pos">1040</td>
+          <td class="driver-name">Jordi Juventany\Jose Criado\Xavier Ribas</td>
+          <td class="brand"><span class="brand-wrap"><img src="logo Man.jpeg" alt="Logo Man" class="brand-logo">Man</span></td>
+          <td class="model">TGA</td>
+          <td class="team">KH7</td>
+          <td><span class="badge pro">Truck</span></td>
+          <td style="text-align: right;"><a href="Ricardo_civic_fl5.html" class="ficha-btn">Ver Ficha</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-info">
+    <strong>Ano: 2027</strong>
+    <span>Portugal, Marrocos</span>
+  </div>
+
+  <!-- Last News -->
+  <section class="last-news">
+    <div class="last-news__header">
+      <h2>Last News</h2>
+      <div class="last-news__filters">
+        <button type="button" class="is-active" data-filter="all">Tudo</button>
+        <button type="button" data-filter="instagram">Instagram</button>
+        <button type="button" data-filter="tumblr">Tumblr</button>
+      </div>
+    </div>
+
+    <div class="last-news__grid" id="lastNewsGrid"></div>
+  </section>
+
+  <!-- Post incorporado do Instagram (fora do script) -->
+  <div class="instagram-embed-wrap">
+    <blockquote
+      class="instagram-media"
+      data-instgrm-captioned
+      data-instgrm-permalink="https://www.instagram.com/p/DhD2BoPKcu4/?utm_source=ig_embed&utm_campaign=loading"
+      data-instgrm-version="14"
+      style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+    </blockquote>
+  </div>
+</div>
+
+<script async src="//www.instagram.com/embed.js"></script>
+<script>
+  const newsPosts = [
+    {
+      source: 'instagram',
+      date: '2026-12-20',
+      image: '',
+      text: 'Destaque do Dakar 2027 e bastidores das equipas no Instagram.',
+      url: 'https://www.instagram.com/p/DhD2BoPKcu4/'
+    }
+  ];
+
+  function atualizarEstatisticas(linhasVisiveis) {
+    const total = linhasVisiveis.length;
+    document.getElementById('statTotal').textContent = total;
+
+    const categoriaSelecionada = document.getElementById('categoryFilter').value;
+    document.getElementById('statFilterLabel').textContent =
+      categoriaSelecionada === 'ALL' ? 'Total na lista oficial' : `Inscritos na categoria ${categoriaSelecionada}`;
+
+    const contagemMarcas = {};
+    const contagemModelos = {};
+    const contagemCategorias = {};
+
+    linhasVisiveis.forEach(linha => {
+      const marca = linha.getAttribute('data-brand') || 'Outra';
+      const modelo = linha.getAttribute('data-model') || linha.cells[3].textContent.trim();
+      const cat = linha.getAttribute('data-category') || 'Geral';
+
+      contagemMarcas[marca] = (contagemMarcas[marca] || 0) + 1;
+      contagemModelos[modelo] = (contagemModelos[modelo] || 0) + 1;
+      contagemCategorias[cat] = (contagemCategorias[cat] || 0) + 1;
+    });
+
+    renderizarBlocoEstatistica('statsMarcas', contagemMarcas, total, 'brand-fill');
+    renderizarBlocoEstatistica('statsModelos', contagemModelos, total, 'model-fill');
+    renderizarBlocoEstatistica('statsCategorias', contagemCategorias, total, 'cat-fill');
+  }
+
+  function renderizarBlocoEstatistica(containerId, dados, total, fillClass) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+
+    if (total === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#777;">Nenhum dado encontrado.</div>';
+      return;
+    }
+
+    const itensOrdenados = Object.entries(dados).sort((a, b) => b[1] - a[1]);
+
+    itensOrdenados.forEach(([nome, qtd]) => {
+      const pct = ((qtd / total) * 100).toFixed(1);
+
+      const item = document.createElement('div');
+      item.className = 'stat-item';
+      item.innerHTML = `
+        <div class="stat-item-header">
+          <span class="stat-item-name">${nome}</span>
+          <span class="stat-item-count">${qtd} (${pct}%)</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${fillClass}" style="width: ${pct}%;"></div>
+        </div>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  function filtrarCategoria() {
+    const categoriaSelecionada = document.getElementById('categoryFilter').value;
+    const linhas = document.querySelectorAll('#entryTable tbody tr');
+    const linhasVisiveis = [];
+
+    linhas.forEach(linha => {
+      const categoriaLinha = linha.getAttribute('data-category');
+      if (categoriaSelecionada === 'ALL' || categoriaLinha === categoriaSelecionada) {
+        linha.style.display = '';
+        linhasVisiveis.push(linha);
+      } else {
+        linha.style.display = 'none';
+      }
+    });
+
+    atualizarEstatisticas(linhasVisiveis);
+  }
+
+  function renderLastNews(filter = 'all') {
+    const grid = document.getElementById('lastNewsGrid');
+    const filtered = filter === 'all'
+      ? newsPosts
+      : newsPosts.filter(p => p.source === filter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div style="font-size:13px; color:#777;">Nenhuma notícia encontrada para este filtro.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(post => `
+      <article class="news-card">
+        ${post.image ? `<img class="news-card__media" src="${post.image}" alt="" loading="lazy">` : ''}
+        <div class="news-card__body">
+          <div class="news-card__meta">
+            <span class="news-card__badge news-card__badge--${post.source}">${post.source}</span>
+            <time datetime="${post.date}">${post.date}</time>
+          </div>
+          <p class="news-card__text">${post.text}</p>
+          <a class="news-card__link" href="${post.url}" target="_blank" rel="noopener noreferrer">Ver post</a>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  document.querySelectorAll('.last-news__filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.last-news__filters button').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      renderLastNews(btn.getAttribute('data-filter'));
+    });
+  });
+
+  filtrarCategoria();
+  renderLastNews('all');
+</script>
+</body>
+</html>
