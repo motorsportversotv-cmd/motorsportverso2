@@ -638,8 +638,7 @@
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_lucas_moraes.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
-         <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
+        <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
           <td class="pos">225</td>
           <td class="driver-name">Carlos Sainz Pai / Daniel Oliveiras</td>
           <td class="brand"><span class="brand-wrap"><img src="logo ford.png" alt="Logo Ford" class="brand-logo brand-logo--ford">Ford</span></td>
@@ -648,69 +647,60 @@
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_lucas_moraes.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
-         <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
+        <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
           <td class="pos">226</td>
-          <td class="driver-name">Matias Ekstrom / Emil Bergwist</td>
+          <td class="driver-name">Mattias Ekström / Emil Bergkvist</td>
           <td class="brand"><span class="brand-wrap"><img src="logo ford.png" alt="Logo Ford" class="brand-logo brand-logo--ford">Ford</span></td>
           <td class="model">Raptor T1+</td>
           <td class="team">Ford Racing</td>
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_lucas_moraes.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
         <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
           <td class="pos">227</td>
-          <td class="driver-name">Nani Roma\Alex Haro</td>
+          <td class="driver-name">Nani Roma / Alex Haro</td>
           <td class="brand"><span class="brand-wrap"><img src="logo ford.png" alt="Logo Ford" class="brand-logo brand-logo--ford">Ford</span></td>
           <td class="model">Raptor T1+</td>
           <td class="team">Ford Racing</td>
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_lucas_moraes.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
-         <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
+        <tr data-category="T1+" data-brand="Ford" data-model="Raptor T1+">
           <td class="pos">228</td>
-          <td class="driver-name">Mitchell Guthrie\ Kellon Walch</td>
+          <td class="driver-name">Mitchell Guthrie / Kellon Walch</td>
           <td class="brand"><span class="brand-wrap"><img src="logo ford.png" alt="Logo Ford" class="brand-logo brand-logo--ford">Ford</span></td>
           <td class="model">Raptor T1+</td>
           <td class="team">Ford Racing</td>
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_lucas_moraes.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
-         <tr data-category="T1.2" data-brand="Optimus" data-model="MD">
+        <tr data-category="T1.2" data-brand="Optimus" data-model="MD">
           <td class="pos">229</td>
-          <td class="driver-name">Simon Vitse\Delphine Delfino</td>
+          <td class="driver-name">Simon Vitse / Delphine Delfino</td>
           <td class="brand">Optimus</td>
           <td class="model">MD</td>
           <td class="team">MD Rallye Sport</td>
           <td><span class="badge badge-t12">T1.2</span></td>
           <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
-
-          <tr data-category="T1+" data-brand="Century" data-model="CR7 T1+">
+        <tr data-category="T1+" data-brand="Century" data-model="CR7 T1+">
           <td class="pos">230</td>
-          <td class="driver-name">Lionel Baud\ Lucie Baud</td>
-          <td class="brand"><span class="brand-wrap"><img src="logo ford.png" alt="Logo Ford" class="brand-logo brand-logo--ford">Century</span></td>
+          <td class="driver-name">Lionel Baud / Lucie Baud</td>
+          <td class="brand">Century</td>
           <td class="model">CR7 T1+</td>
           <td class="team">SRT</td>
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_lucas_moraes.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
-        <tr data-category="T1+" data-brand="Toyota" data-model="GR Hylux T1+">
+        <tr data-category="T1+" data-brand="Toyota" data-model="GR Hilux T1+">
           <td class="pos">231</td>
-          <td class="driver-name">Vanagas\Paliukienas</td>
-          <td class="brand">Toyota</td>
+          <td class="driver-name">Vanagas / Paliukėnas</td>
           <td class="brand"><span class="brand-wrap"><img src="Toyota GR.jpeg" alt="Logo Toyota GR" class="brand-logo">Toyota</span></td>
-          <td class="model">GR Hylux T1+</td>
-          <td class="team">Gazzo  Racing Baltics</td>
+          <td class="model">GR Hilux T1+</td>
+          <td class="team">Gazoo Racing Baltics</td>
           <td><span class="badge pro">T1+</span></td>
           <td style="text-align: right;"><a href="ficha_Leo_Grimm.html" class="ficha-btn">Ver Ficha</a></td>
         </tr>
-
       </tbody>
     </table>
   </div>
@@ -758,6 +748,14 @@
     }
   ];
 
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function atualizarEstatisticas(linhasVisiveis) {
     const total = linhasVisiveis.length;
     document.getElementById('statTotal').textContent = total;
@@ -803,7 +801,7 @@
       item.className = 'stat-item';
       item.innerHTML = `
         <div class="stat-item-header">
-          <span class="stat-item-name">${nome}</span>
+          <span class="stat-item-name">${escapeHtml(nome)}</span>
           <span class="stat-item-count">${qtd} (${pct}%)</span>
         </div>
         <div class="progress-bar">
@@ -843,31 +841,43 @@
       return;
     }
 
-    grid.innerHTML = filtered.map(post => `
-      <article class="news-card">
-        ${post.image ? `<img class="news-card__media" src="${post.image}" alt="" loading="lazy">` : ''}
-        <div class="news-card__body">
-          <div class="news-card__meta">
-            <span class="news-card__badge news-card__badge--${post.source}">${post.source}</span>
-            <time datetime="${post.date}">${post.date}</time>
+    grid.innerHTML = filtered.map(post => {
+      const badgeClass = post.source === 'tumblr'
+        ? 'news-card__badge--tumblr'
+        : 'news-card__badge--instagram';
+      const mediaHtml = post.image
+        ? `<img src="${escapeHtml(post.image)}" alt="Destaque da notícia" class="news-card__media">`
+        : '';
+
+      return `
+        <article class="news-card">
+          ${mediaHtml}
+          <div class="news-card__body">
+            <div class="news-card__meta">
+              <span class="news-card__badge ${badgeClass}">${escapeHtml(post.source)}</span>
+              <span>${escapeHtml(post.date)}</span>
+            </div>
+            <p class="news-card__text">${escapeHtml(post.text)}</p>
+            <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer" class="news-card__link">Abrir publicação →</a>
           </div>
-          <p class="news-card__text">${post.text}</p>
-          <a class="news-card__link" href="${post.url}" target="_blank" rel="noopener noreferrer">Ver post</a>
-        </div>
-      </article>
-    `).join('');
+        </article>
+      `;
+    }).join('');
   }
 
-  document.querySelectorAll('.last-news__filters button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.last-news__filters button').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      renderLastNews(btn.getAttribute('data-filter'));
+  document.addEventListener('DOMContentLoaded', () => {
+    filtrarCategoria();
+    renderLastNews('all');
+
+    const filterButtons = document.querySelectorAll('.last-news__filters button');
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        renderLastNews(btn.getAttribute('data-filter'));
+      });
     });
   });
-
-  filtrarCategoria();
-  renderLastNews('all');
 </script>
 </body>
 </html>
