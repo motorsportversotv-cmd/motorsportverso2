@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid Race of Champions 2027</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #e6e6e6;
+            line-height: 1.7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: #1a1a1a;
+            border-bottom: 3px solid #e10600;
+            padding: 1rem 1.5rem;
+        }
+
+        .header-inner {
+            max-width: 820px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #ffffff;
+        }
+
+        .brand span {
+            color: #e10600;
+        }
+
+        .category-badge {
+            background-color: #e10600;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.25rem 0.6rem;
+            border-radius: 3px;
+        }
+
+        main {
+            max-width: 820px;
+            margin: 2.5rem auto 3.5rem;
+            padding: 0 1.5rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        article {
+            background-color: #1a1a1a;
+            border: 1px solid #2b2b2b;
+            border-radius: 6px;
+            padding: 2.5rem 2.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .kicker {
+            color: #ff6600;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 0.6rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            line-height: 1.25;
+            color: #ffffff;
+            margin-bottom: 0.9rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #b0b0b0;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta {
+            font-size: 0.85rem;
+            color: #888;
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.75rem;
+            border-bottom: 1px solid #2f2f2f;
+        }
+
+        .meta strong {
+            color: #ccc;
+        }
+
+        article p {
+            font-size: 1.02rem;
+            color: #dcdcdc;
+            margin-bottom: 1.25rem;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: #ffffff;
+            margin: 2rem 0 1rem;
+            padding-left: 0.75rem;
+            border-left: 4px solid #e10600;
+        }
+
+        .table-container {
+            margin: 1.5rem 0 2rem;
+            overflow-x: auto;
+            border: 1px solid #2e2e2e;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 540px;
+            background-color: #151515;
+        }
+
+        thead th {
+            background-color: #222222;
+            color: #a8a8a8;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid #e10600;
+        }
+
+        tbody.team-group {
+            border-bottom: 1px solid #2d2d2d;
+        }
+
+        tbody.team-group:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #232323;
+            font-size: 0.94rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .team-cell {
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            border-left: 3px solid #e10600;
+            width: 30%;
+        }
+
+        .accent-red { border-left-color: #e10600; }
+        .accent-orange { border-left-color: #ff6600; }
+        .accent-cyan { border-left-color: #00a8ff; }
+        .accent-gold { border-left-color: #f1c40f; }
+        .accent-green { border-left-color: #2ecc71; }
+        .accent-white { border-left-color: #ecf0f1; }
+
+        .driver-name {
+            color: #f0f0f0;
+            font-weight: 600;
+            width: 32%;
+        }
+
+        .series-text {
+            color: #00a8ff;
+            font-size: 0.86rem;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #161616;
+            border-top: 1px solid #262626;
+            color: #777;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            article {
+                padding: 1.5rem 1.25rem;
+            }
+            h1 {
+                font-size: 1.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">Motorsport <span>News</span></div>
+            <span class="category-badge">Especial</span>
+        </div>
+    </header>
+
+    <main>
+        <article>
+            <div class="kicker">Automobilismo Internacional</div>
+            <h1>Grid confirmado reúne estrelas da F1, Endurance, Rally e Supercars em oito equipes</h1>
+            <p class="subtitle">Lista oficial conta com 16 pilotos representando diferentes países e categorias do automobilismo mundial, incluindo Sebastian Vettel, Valtteri Bottas, Travis Pastrana e Hayden Paddon.</p>
+            <div class="meta">
+                Por <strong>Motorsportverso2</strong> &bull; Publicado em 30 de dezembro de 2026
+            </div>
+
+            <p>A lista completa de equipes e pilotos para a disputa já está definida, reunindo oito formações e 16 competidores vindos das mais diversas modalidades do automobilismo. O elenco mistura ex-pilotos e nomes atuais da Fórmula 1, campeões de endurance, especialistas em rali, drift e grandes referências do turismo australiano.</p>
+
+            <p>Entre os destaques está o <strong>Team Germany</strong>, formado pelo experiente especialista em GT Mauro Engel e pelo ex-piloto de Fórmula 1 Sebastien Vettel. Já o time <strong>All Stars</strong> une Valteri Bottas, da F1, e Brandon Hartley, representante do FIA WEC.</p>
+
+            <p>Os Estados Unidos entram com uma dupla de peso formada por Travis Pastrana — ícone do rally e rallycross — e Carson Hocevar, da NASCAR. Pelo Reino Unido, o ex-F1 David Coulthard divide o time com Alisha Palmowski, da F1 Academy.</p>
+
+            <p>A Oceania aparece em força total com quatro equipes distintas: duas da Nova Zelândia (<em>New Zealand Black</em> e <em>New Zealand White</em>) e duas da Austrália (<em>Australia Gold</em> e <em>Australia Green</em>), reunindo nomes como Hayden Paddon, Mad Mike, Liam Lawson, Ryan Wood, Brodie Kosteckie, Will Brown, Chaz Mostert e Jack Doohan.</p>
+
+            <h2>Confira a lista completa de equipes e pilotos</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Equipe</th>
+                            <th>Piloto</th>
+                            <th>Categorias</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-red" rowspan="2">🇩🇪 Team Germany</td>
+                            <td class="driver-name">Mauro Engel</td>
+                            <td class="series-text">DTM, GTWC, IGTC, GT3 Series</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Sebastien Vettel</td>
+                            <td class="series-text">Ex-F1</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-cyan" rowspan="2">🌍 All Stars</td>
+                            <td class="driver-name">Valteri Bottas</td>
+                            <td class="series-text">F1</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Brandon Hartley</td>
+                            <td class="series-text">FIA WEC</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-orange" rowspan="2">🇺🇸 USA</td>
+                            <td class="driver-name">Travis Pastrana</td>
+                            <td class="series-text">ARA, Rally, Rallycross</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Carson Hocevar</td>
+                            <td class="series-text">NASCAR</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-red" rowspan="2">🇬🇧 UK</td>
+                            <td class="driver-name">David Coulthard</td>
+                            <td class="series-text">Ex-F1</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Alisha Palmowski</td>
+                            <td class="series-text">F1 Academy</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-orange" rowspan="2">🇳🇿 New Zealand Black</td>
+                            <td class="driver-name">Hayden Paddon</td>
+                            <td class="series-text">WRC, ERC</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Mad Mike</td>
+                            <td class="series-text">Drift</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-white" rowspan="2">🇳🇿 New Zealand White</td>
+                            <td class="driver-name">Ryan Wood</td>
+                            <td class="series-text">Supercars</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Liam Lawson</td>
+                            <td class="series-text">F1</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-gold" rowspan="2">🇦🇺 Australia Gold</td>
+                            <td class="driver-name">Brodie Kosteckie</td>
+                            <td class="series-text">Supercars</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Will Brown</td>
+                            <td class="series-text">Supercars</td>
+                        </tr>
+                    </tbody>
+
+                    <tbody class="team-group">
+                        <tr>
+                            <td class="team-cell accent-green" rowspan="2">🇦🇺 Australia Green</td>
+                            <td class="driver-name">Chaz Mostert</td>
+                            <td class="series-text">Supercars, GTWC Australia</td>
+                        </tr>
+                        <tr>
+                            <td class="driver-name">Jack Doohan</td>
+                            <td class="series-text">Asia Le Mans Series, Super GT</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>Com a formação definida, a expectativa fica por conta do desempenho das duplas ao longo da competição, colocando frente a frente estilos de pilotagem completamente distintos em busca do título.</p>
+        </article>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 — Motorsport News</p>
+    </footer>
+
+</body>
+</html>
